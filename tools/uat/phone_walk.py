@@ -91,6 +91,25 @@ class PhoneWalk:
         )
         self.add(f"{label}: no text cut off inside a control", len(cut_off) == 0, cut_off)
 
+        # Separate from the check above: `querySelectorAll('button, h1, ...')`
+        # never looks at `input`/`textarea`, so a pre-filled or typed value
+        # that overflows its own field (the field itself scrolls instead of
+        # growing) was invisible to every check here -- confirmed on
+        # /center's AI1-Admin sign-in e-mail field and the "Customer name"
+        # field with a long typed name (JOB-4444).
+        field_cut_off = page.evaluate(
+            """() => {
+                const bad = [];
+                document.querySelectorAll('input, textarea').forEach(el => {
+                    if (el.scrollWidth > el.clientWidth + 1) {
+                        bad.push((el.name || el.tagName) + ': value len ' + (el.value || '').length);
+                    }
+                });
+                return bad.slice(0, 10);
+            }"""
+        )
+        self.add(f"{label}: no text cut off inside a field", len(field_cut_off) == 0, field_cut_off)
+
         out_of_reach = page.evaluate(
             """(vw) => {
                 const bad = [];
