@@ -1,7 +1,7 @@
 /*
  * Phone-size UAT fixes (JOB-3359). This app previously shipped with no
  * stylesheet at all, which is fine on desktop (the browser's default table
- * layout wraps cell text) but breaks on a phone in two confirmed ways:
+ * layout wraps cell text) but breaks on a phone in three confirmed ways:
  *
  * 1. Every input/button/textarea renders at the browser default height
  *    (~21px) -- well under the ~44px minimum tap target a thumb can
@@ -12,6 +12,12 @@
  *    that doesn't just scroll one row sideways: it widens the page's whole
  *    layout viewport, so *everything* on /center ends up tiny and
  *    pinch-zoomed instead of fitting the screen.
+ * 3. (JOB-4444) Every input/textarea also had no width rule, so it rendered
+ *    at the browser's default intrinsic width (~224px) regardless of the
+ *    space actually available in its form -- a value that doesn't fit
+ *    scrolls inside the field instead of being visible, confirmed on the
+ *    pre-filled AI1-Admin e-mail on /center's sign-in form and on a long
+ *    typed customer name in "Payment received -- activate pass".
  */
 
 *,
@@ -34,6 +40,12 @@ select {
   min-height: 44px;
   font-size: 16px; /* also keeps iOS Safari from auto-zooming on focus */
   padding: 8px 12px;
+}
+
+input,
+textarea {
+  width: 100%;
+  max-width: 100%;
 }
 
 label {
