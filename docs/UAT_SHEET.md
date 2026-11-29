@@ -7,31 +7,34 @@ with anything that failed fixed and covered by a test.
 
 ## 1. The DEV address
 
-**Still pending — there is no live DEV address to open in a browser.**
-
-Checked again for this job (18 Nov): no new commits or branches exist for
-the kvm99 container / DNS / Cloudflare Access job that `docs/DEPLOY-DEV.md`
-and `docs/ACCEPTANCE-CARD-JOB-3051.md` describe as deferred to O's
-infra lane. `git branch -a` shows nothing past `o/JOB-3072-auto` (the
-Dockerfile/compose commit itself, already merged as `1d3769a`) — no
-infra follow-up branch has landed since JOB-3051 found the same gap on
-17 Nov. This builder lane also has no Docker-socket or SSH access to
-stand the container up directly (`docker compose ps` here fails with
-"permission denied while trying to connect to the docker API").
+**Live, by the standard DEV naming (updated JOB-4134, 2026-11-29):**
 
 ```
-https://<DEV hostname — set by the pending kvm99/DNS/Cloudflare Access job>
+https://discovery-studio.dev.agenticaination.com
 ```
 
-Do not substitute `discover.granitcorp.com` — that is the intended
-*customer* address (INT-0062 goal 5, `JOB-3052`), explicitly not to change
-before "discovery uat passed."
+The kvm99 container / DNS / Cloudflare Access infra this section used to
+call "pending" landed as O's own infra step (JOB-3948, 2026-11-27 — not
+this builder lane's commit, it touches no DNS/host config, per
+`docs/DEPLOY-DEV.md`'s own "what this doc does not cover"). First live
+2026-11-24 as `https://discover-dev.agenticaination.com` (still routes to
+the same app); the address above is the one name.dev-naming-correct
+address and the one to use from now on. Re-probed from outside AI1
+through the egress proxy on 2026-11-29: answers HTTP 200, redirects to
+Cloudflare Access's own login — see
+`docs/uat/phone-walk-2026-11-29-JOB-4134-external/address-probe-results.json`.
 
-Because of this, the walk below (§5) ran against the exact artifact
-`Dockerfile`'s `CMD` runs (`next build` + `next start`, same code,
-same `/api/health` the container healthcheck hits) on loopback — not
-against a reachable DEV hostname. Fill in the real address and re-run
-this sheet once the infra job lands.
+Cloudflare Access sits in front of the whole hostname, scoped to
+`guy@granitcorp.com` only — see the known gap in §2. This builder lane
+has no Access credential for any identity (correctly so), so §5's walk
+still runs against a local build (`next build` + `next start`, same code,
+same `/api/health` the container healthcheck hits), not through the
+public address past its Access login.
+
+`https://discover.granitcorp.com` still does not resolve — that is the
+intended *customer* address (INT-0062 goal 5, `JOB-3052`), explicitly not
+to change before "discovery uat passed," and returns at PROD bring-up
+(Namecheap), not a DEV gap.
 
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
@@ -187,7 +190,9 @@ the record `updatePass` returns. New regression test:
 - No customer summary, spec pack, or internal card route — all plausible
   paths (`/api/spec*`, `/api/admin/spec*`, `/api/admin/internal-card`,
   `/api/admin/customer-summary`) still `404`.
-- No live DEV address (§1).
+- Cloudflare Access gates the whole DEV hostname, not just `/center` —
+  blocks any customer but guy@granitcorp.com from a `/session/<token>`
+  link on the live address (§1); DEV address itself is no longer a gap.
 - Draft legal terms not reachable from the running app (§5, Scenario A).
 - PIN-vs-bare-link discrepancy between the draft terms and the code (§2).
 
