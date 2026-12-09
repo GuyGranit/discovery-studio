@@ -1,0 +1,16 @@
+{
+ "kind": "app",
+ "name": "Discovery Studio (DEV)",
+ "address": "https://discovery-studio.dev.agenticaination.com/center",
+ "signin": "Two doors. Yours, as the operator: the hostname sits behind Cloudflare Access, so first pass the one-time PIN it mails to guy@granitcorp.com, then /center's own form takes ai1-admin@granitcorp.com and the AI1-Admin password you already use on the other products (Integrations other:ai1-admin; never shown on a card). A customer never uses this door -- theirs is the one-time /session/<token> link you hand them.",
+ "steps": [
+  "Open the address and sign in as AI1-Admin (e-mail and password as above). Goal 1: the Center console opens -- the 'Payment received - activate pass' card and the Customers table.",
+  "In 'Payment received - activate pass' type a customer name (e-mail optional) and submit. The customer appears in the table with a pass in state 'issued', 3 sessions and 30 days.",
+  "Copy that pass's one-time link (/session/<token>) yourself -- /center has no copy-link button yet -- and open it as the customer would. The page starts the discovery with no login; the pass flips 'issued' to 'active'.",
+  "Answer two of the agent's questions. 'Spec coverage' climbs one template section at a time. Then press 'End session' -- the only way a session ends -- and see the tokens used and the cost.",
+  "Back at /center, press 'Sign out', then sign in again as AI1-Admin: the same customer and the updated pass (sessions and budget remaining, cost to date) are still listed."
+ ],
+ "answer": "Seen, or write what to change.",
+ "can_do": "activate a Discovery Pass for a paying customer, hand them a one-time link, let the agent interview them until the spec is covered, and see the sessions, token budget and cost to date back in the Center",
+ "can_do_he": "להפעיל Discovery Pass ללקוח משלם, לשלוח לו קישור חד-פעמי, לתת לסוכן לראיין אותו עד שהמפרט מכוסה, ולראות ב-Center את המפגשים, מסגרת הטוקנים והעלות עד כה"
+}
