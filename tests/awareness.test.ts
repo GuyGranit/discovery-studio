@@ -5,7 +5,14 @@ import { AI1_ADMIN_EMAIL } from "@/lib/admin";
 import { PASS_VALIDITY_DAYS, SESSIONS_PER_PASS } from "@/lib/pricing";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const FACTS = path.join(repoRoot, "docs/awareness/ready/discovery-studio.json");
+const READY_DIR = path.join(repoRoot, "docs/awareness/ready");
+
+/** The record ships under BOTH names its consumers look it up by — see the
+ * "installs under both names" test below for why. The slug is the canonical
+ * copy; the title-spelled one is what o-ready-check needs. */
+const SLUG_NAME = "discovery-studio.json";
+const TITLE_NAME = "Discovery Studio.json";
+const FACTS = path.join(READY_DIR, TITLE_NAME);
 
 /** The address recorded in APPS.yaml / probed green by o-fleet-probe (JOB-3948).
  * NOT discover.granitcorp.com, which has no DNS record — see
@@ -25,18 +32,36 @@ function facts(): ReadyFacts {
 }
 
 /**
- * docs/awareness/ready/discovery-studio.json is this repo's copy of the ready
- * facts record that belongs at ~/ai1-context/ready/discovery-studio.json — the
- * record o_ready_card, o-ready-check, o-uat-sheet and o_project_status all read
- * to answer "where is this product, how does Guy sign in, what are the steps".
- * Discovery Studio is the one product that has never had one (JOB-4866).
+ * docs/awareness/ready/ is this repo's copy of the ready facts record that
+ * belongs in ~/ai1-context/ready/ — the record o_ready_card, o-ready-check,
+ * o-uat-sheet and o_project_status all read to answer "where is this product,
+ * how does Guy sign in, what are the steps". Discovery Studio is the one
+ * product that has never had one (JOB-4866).
  *
  * The record lives outside this repo once installed, so nothing over there can
  * fail when this app changes. These tests are that missing link: they fail if
  * the record drifts from the shape o_ready_card.problems() requires, or from
  * what this app's own code actually does.
  */
-describe("ready facts record (for ~/ai1-context/ready/discovery-studio.json)", () => {
+describe("ready facts record (for ~/ai1-context/ready/)", () => {
+  it("installs under both names its consumers look it up by", () => {
+    // o_ready_card.facts() does an EXACT filename lookup, and its callers do
+    // not agree on the key: o-ready-check derives the product from the card
+    // title ("Discovery Studio", o-ready-check:22) while o_goal_walk.
+    // product_key() and the rest of the directory use the slug. A record under
+    // one name only is why `o-ready-check` reported
+    //   DEFECT ... no ready facts for Discovery Studio
+    // against Guy's live JOB-4869 card every hour.
+    //
+    // ~/ai1-context/ready/ already solves this by dual-naming: gna.json and
+    // GNA-Invoices.json are byte-identical copies of one record, which is why
+    // GNA-Invoices is not flagged. We follow that precedent instead of
+    // patching the lookup, so installing is a plain copy of this directory.
+    const slug = readFileSync(path.join(READY_DIR, SLUG_NAME));
+    const title = readFileSync(path.join(READY_DIR, TITLE_NAME));
+    expect(title.equals(slug)).toBe(true);
+  });
+
   it("satisfies every rule o_ready_card.problems() enforces", () => {
     const f = facts();
     // o_ready_card.problems(): kind != "documents" -> needs an https address

@@ -100,29 +100,44 @@ product.
 **This repo now carries the record**, written and validated against the real
 tool rather than by eye:
 
-- `docs/awareness/ready/discovery-studio.json`
-- `tests/awareness.test.ts` — 6 tests that fail if it drifts from
+- `docs/awareness/ready/discovery-studio.json` and
+  `docs/awareness/ready/Discovery Studio.json` — byte-identical copies, one per
+  lookup key its consumers use (see the install note below)
+- `tests/awareness.test.ts` — 7 tests that fail if it drifts from
   `lib/admin.ts`'s accepted AI1-Admin e-mail, from `lib/pricing.ts`'s
   3-sessions/30-days pass terms, or from the routes `app/` really serves
   (mutation-checked: corrupting the address, the sign-in e-mail or the session
   count fails 3 of them)
 
+Re-verified against the real tool with the live address check on (no
+`check_address=False`, no pytest short-circuit), under **both** lookup keys:
+
 ```
-$ O_READY_DIR=docs/awareness/ready python3 -c "… o_ready_card.problems('discovery-studio', check_address=False)"
-[]
+$ O_READY_DIR=$PWD/docs/awareness/ready python3 -c "… o_ready_card.problems(key)"
+'Discovery Studio'     problems -> []
+'discovery-studio'     problems -> []
+$ … o_ready_card.address_ok('https://discovery-studio.dev.agenticaination.com/center')
+True | answers 200
 ```
 
-**Install (out of lane):** copy it to `~/ai1-context/ready/discovery-studio.json`
-— but read Finding 3 first, because installing it alone has a side effect.
+**Install (out of lane):** copy **both** files to `~/ai1-context/ready/` — but
+read Finding 3 first, because installing them has a side effect.
 
-One tooling wrinkle to settle at install time: `o-ready-check` derives the
-product name from the **card title** (`o-ready-check:22`), so for JOB-4869 it
-looks up `Discovery Studio.json`, with a space. The directory is otherwise
-slug-named (`smb-crm.json`, `itcost.json`), except `GNA-Invoices.json`, which
-matches *its* card title exactly. Either the file needs the title's spelling,
-or — better, and the reason this is a tooling line and not a copy — one
-fallback in `o_ready_card.facts()` to try the slugified name. The slug is the
-right file name; the lookup is what is inconsistent.
+Why both, and why no code change: `o_ready_card.facts()` does an **exact**
+filename lookup, and its callers do not agree on the key. `o-ready-check`
+derives the product from the **card title** (`o-ready-check:22`, stripped), so
+for JOB-4869 it looks up `Discovery Studio.json`, with a space;
+`o_goal_walk.product_key()` and most of the directory use the slug. An earlier
+draft of this finding concluded the slug was "the right file name" and asked for
+a slugify fallback in `o_ready_card.facts()`. That was wrong: the fleet has
+already settled this question the other way. `~/ai1-context/ready/gna.json` and
+`GNA-Invoices.json` are **byte-identical copies of one record** (sha256
+`c7f27fdb41f3…` both) — which is exactly why GNA-Invoices is not flagged hourly
+and Discovery Studio was. Dual-naming is the established pattern, so this needs
+no change to `o_ready_card.py` at all: installing is a plain copy of the
+directory. The duplication is held byte-identical by a test rather than by
+discipline (`tests/awareness.test.ts`, "installs under both names its consumers
+look it up by"; mutation-checked — corrupting one copy fails it).
 
 ## Finding 3 — the ready-card gate does not apply to this product, which is why the card got through
 
@@ -215,8 +230,9 @@ order.
 
 Changed, in this repo only:
 
-- `docs/awareness/ready/discovery-studio.json` — the missing awareness record
-- `tests/awareness.test.ts` — 6 tests keeping it true to the code
+- `docs/awareness/ready/discovery-studio.json` + `Discovery Studio.json` — the
+  missing awareness record, under both keys its consumers look it up by
+- `tests/awareness.test.ts` — 7 tests keeping it true to the code
 - this document, and the `docs/UAT_SHEET.md` §1 correction
 
 Not changed, and why:
