@@ -36,6 +36,30 @@ intended *customer* address (INT-0062 goal 5, `JOB-3052`), explicitly not
 to change before "discovery uat passed," and returns at PROD bring-up
 (Namecheap), not a DEV gap.
 
+**But it is still the address the Tiles page links to (JOB-4866).**
+`ai1-context/portfolio/PATHS.yaml:277` was never updated by JOB-3948, so
+Tiles shows this product at `discover.granitcorp.com` — a hostname with no
+DNS record, which `o-fleet-probe` therefore never probes, which leaves the
+tile's status dot permanently gray ("not checked"). The address in §1
+above, the one that actually serves, is not on the Tiles page at all. One
+line to fix, outside this repo — see
+`docs/AWARENESS-GAP-JOB-4866.md` finding 1.
+
+**Re-confirmed again 2026-12-09 (JOB-4866):** re-probed the same way —
+still answers HTTP 200, still redirects to Cloudflare Access's own login,
+still gates `/` and `/center` alike (same known gap as §2, unchanged
+since JOB-3951/JOB-4134). `o-uat pack discovery-studio` was run for real
+this time (previous jobs only wrote this doc, never the pack — see
+`docs/ACCEPTANCE-CARD-JOB-4866.md`): 11/11 checks and all four of
+`o_uat.READY_STEPS["discovery-studio"]` passed on a fresh local build of
+this exact code, with one honest exception — `tls_verified` is `false`,
+because that walk ran on loopback, not through the gated public address.
+That is the one thing still blocking a complete pack (and so the
+"UAT: discovery-studio - passed?" card): `o-uat card discovery-studio`
+correctly refuses today. A real, separate "DEV · ready" card (JOB-4869)
+was filed to Guy's board with the address, the AI1-Admin sign-in, and the
+numbered steps — see `docs/ACCEPTANCE-CARD-JOB-4866.md`.
+
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
 Two separate doors — Guy never uses the customer one, and a customer
@@ -193,6 +217,15 @@ the record `updatePass` returns. New regression test:
 - Cloudflare Access gates the whole DEV hostname, not just `/center` —
   blocks any customer but guy@granitcorp.com from a `/session/<token>`
   link on the live address (§1); DEV address itself is no longer a gap.
+  **Re-framed JOB-4866:** this is not only an Access-scope question for
+  O's infra lane. INT-0037 goal 2's *per-customer* Access/PIN and tenant
+  isolation layer (`lib/access.ts`, `lib/tenant.ts`, `lib/session.ts`,
+  `tests/isolation.test.ts`) is marked met against commit `10de597`,
+  which is not in this repository at all — the blanket Access application
+  in front of the hostname is the only access control that exists.
+  Widening the Access scope first would let a customer in to a product
+  with no tenant isolation. See `docs/AWARENESS-GAP-JOB-4866.md`
+  finding 3.
 - Draft legal terms not reachable from the running app (§5, Scenario A).
 - PIN-vs-bare-link discrepancy between the draft terms and the code (§2).
 

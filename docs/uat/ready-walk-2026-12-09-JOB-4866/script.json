@@ -1,0 +1,26 @@
+[
+ {
+  "step": "Open https://discovery-studio.dev.agenticaination.com/center, pass the one-time Cloudflare Access PIN (sent to guy@granitcorp.com), then sign in with AI1-Admin: e-mail ai1-admin@granitcorp.com and the one shared AI1-Admin password you already use on every other product.",
+  "expect": "The Center page opens with no error: an empty or existing customer table, a 'Payment received — activate pass' form, and a 'Sign out' button."
+ },
+ {
+  "step": "Fill in 'Payment received — activate pass' with a customer's name (email optional) and submit.",
+  "expect": "The page returns to /center with no error; the new customer is listed with a pass in state 'issued'."
+ },
+ {
+  "step": "Open that customer's one-time link (/session/<token>) in a browser — today this must be copied from your own admin view or the API, since /center has no 'copy link' button yet.",
+  "expect": "The session starts automatically, no sign-in step for the customer; 'Spec coverage: 0%' is shown."
+ },
+ {
+  "step": "Type a requirement in the box and send it; repeat for a second answer.",
+  "expect": "The agent replies each turn, and 'Spec coverage' climbs (10% per accepted answer, one template section at a time)."
+ },
+ {
+  "step": "Click 'End session'.",
+  "expect": "Shows 'Session ended', tokens used, cost, and the pass's remaining sessions/budget — the only way a session ends."
+ },
+ {
+  "step": "Back in /center, click 'Sign out', then sign in again the same way as step 1.",
+  "expect": "The console opens again with no error, and the customer from step 2 is still listed with the updated pass state (sessions remaining decremented by 1)."
+ }
+]
