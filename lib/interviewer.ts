@@ -1,7 +1,7 @@
 import { addAssumption, addPoint, coverageOf, Coverage, emptySpec, nextFocus } from "./spec";
 import { ConversationTurn, TurnResult } from "./interviewer-types";
 import { offlineTurn } from "./interviewer-offline";
-import { llmTurn, resolveWorkerEngineKey } from "./interviewer-llm";
+import { llmTurn, resolveOllamaUrl } from "./interviewer-llm";
 import { getSpec, updateSpec } from "./store";
 
 export interface InterviewTurnOutcome {
@@ -15,11 +15,12 @@ export interface InterviewTurnOutcome {
 
 /**
  * Runs one interview turn for a customer and persists whatever it produced
- * into their (resumable, cross-session) spec. Uses the real worker-engine
- * model when configured; otherwise, or if that call fails for any reason,
- * falls back to the deterministic offline engine so a provider hiccup
- * never drops the customer mid-session — see lib/interviewer-llm.ts for
- * why the real engine is gated on its own dedicated key.
+ * into their (resumable, cross-session) spec. Uses the real local-Ollama
+ * engine when configured; otherwise, or if that call fails for any reason,
+ * falls back to the deterministic offline engine so a slow/unavailable
+ * local model never drops the customer mid-session — see
+ * lib/interviewer-llm.ts for why the real engine is gated on its own
+ * dedicated, local-only endpoint rather than any cloud provider.
  */
 export async function conductInterviewTurn(
   customerId: string,
@@ -29,7 +30,7 @@ export async function conductInterviewTurn(
   const spec = (await getSpec(customerId)) ?? emptySpec(customerId);
 
   let result: TurnResult;
-  if (resolveWorkerEngineKey()) {
+  if (resolveOllamaUrl()) {
     try {
       result = await llmTurn(spec, history, customerText);
     } catch {
