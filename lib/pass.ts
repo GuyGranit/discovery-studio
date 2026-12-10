@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { conductInterviewTurn } from "./interviewer";
 import { PASS_VALIDITY_DAYS, SESSIONS_PER_PASS, costPerTokenUsd, tokenBudgetPerPass } from "./pricing";
+import { SpecDoc, emptySpec } from "./spec";
 import {
   Customer,
   Pass,
@@ -11,6 +12,7 @@ import {
   getCustomer,
   getPass,
   getSession,
+  getSpec,
   listCustomers,
   listPassesForCustomer,
   putCustomer,
@@ -202,13 +204,18 @@ export async function recordMessage(
  * Ends a session: the tokens it used become cost, debited against the
  * pass's token budget, and the pass's session count ticks down. This is
  * the only place a pass's budget and session count ever move.
+ *
+ * Also returns the customer's accumulated spec, so the caller can hand the
+ * customer their finished spec/summary right at session end instead of
+ * leaving them with nothing (JOB-4927).
  */
-export async function endSession(sessionId: string): Promise<{ session: SessionRecord; pass: Pass }> {
+export async function endSession(sessionId: string): Promise<{ session: SessionRecord; pass: Pass; spec: SpecDoc }> {
   const existing = await getSession(sessionId);
   if (!existing) throw new Error(`unknown session ${sessionId}`);
   if (existing.endedAt) {
     const pass = await getPass(existing.passId);
-    return { session: existing, pass: pass! };
+    const spec = (await getSpec(existing.customerId)) ?? emptySpec(existing.customerId);
+    return { session: existing, pass: pass!, spec };
   }
 
   const endedAt = new Date().toISOString();
@@ -227,7 +234,8 @@ export async function endSession(sessionId: string): Promise<{ session: SessionR
     p.state = effectiveState(p);
   });
 
-  return { session, pass };
+  const spec = (await getSpec(session.customerId)) ?? emptySpec(session.customerId);
+  return { session, pass, spec };
 }
 
 export interface CustomerOverview {

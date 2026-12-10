@@ -19,7 +19,7 @@ export function SessionClient({ token }: { token: string }) {
   const [blocked, setBlocked] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [ended, setEnded] = useState<{ tokensUsed: number; costUsd: number } | null>(null);
+  const [ended, setEnded] = useState<{ tokensUsed: number; costUsd: number; specMarkdown: string } | null>(null);
   const [pass, setPass] = useState<PassSummary | null>(null);
   const [coveragePercent, setCoveragePercent] = useState(0);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export function SessionClient({ token }: { token: string }) {
       body: JSON.stringify({ sessionId }),
     });
     const body = await res.json();
-    setEnded({ tokensUsed: body.tokensUsed, costUsd: body.costUsd });
+    setEnded({ tokensUsed: body.tokensUsed, costUsd: body.costUsd, specMarkdown: body.specMarkdown ?? "" });
     setPass(body.pass);
   }
 
@@ -90,6 +90,11 @@ export function SessionClient({ token }: { token: string }) {
           Pass state: {pass?.state}. Sessions remaining: {pass?.sessionsRemaining}. Token budget remaining:{" "}
           {pass?.tokenBudgetRemaining}.
         </p>
+        <h2>Your discovery spec</h2>
+        <pre style={{ whiteSpace: "pre-wrap" }}>{ended.specMarkdown}</pre>
+        <a href={`/api/session/spec?sessionId=${sessionId}`} download>
+          Download spec
+        </a>
       </div>
     );
   }
