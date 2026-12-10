@@ -23,6 +23,7 @@ export default async function CenterPage({
     return (
       <main>
         <h1>Center</h1>
+        <p className="hint">Sign in with your AI1-Admin e-mail and the shared AI1-Admin password to open the console.</p>
         <section>
           <h2>AI1-Admin sign-in</h2>
           <form action={adminLogin}>
@@ -49,8 +50,16 @@ export default async function CenterPage({
       <h1>Center</h1>
 
       <form action={adminLogout}>
-        <button type="submit">Sign out</button>
+        <button type="submit" className="secondary">
+          Sign out
+        </button>
       </form>
+
+      <ol className="steps">
+        <li>When a customer pays, fill in their name below and click &ldquo;Payment received — activate pass&rdquo; to issue their 3-session pass.</li>
+        <li>Send the customer their one-time session link so they can start — no password on their side.</li>
+        <li>Watch the table below for pass state, sessions remaining, and cost as they use it.</li>
+      </ol>
 
       <section>
         <h2>Payment received — activate pass</h2>
