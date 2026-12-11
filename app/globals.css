@@ -221,8 +221,24 @@ form > button {
 }
 
 table {
-  table-layout: fixed;
+  /* JOB-4924: `table-layout: fixed` forced 6 equal columns on a 390px
+     screen (~40px of content width per cell after padding). Because
+     `word-break: break-word` below lets a column shrink arbitrarily (any
+     word can be cut anywhere), `table-layout: auto` on its own still let
+     the browser satisfy `width: 100%` by breaking ORDINARY words
+     ("Discovery", "Walker", even "Sessions" in the header) one letter per
+     line, not just the one-long-unbroken-token case JOB-3359 wrote this
+     rule for (confirmed in that job's own screenshot,
+     docs/uat/ready-walk-2026-12-09-JOB-4866/04-center-after-activate.png).
+     `min-width` gives auto-layout a floor it has to size columns up to
+     before it's allowed to invoke break-word at all, so ordinary header
+     and data words get room to sit on one line (or wrap at a space);
+     `.table-scroll`'s `overflow-x: auto` (not the page viewport) absorbs
+     whatever still doesn't fit at 390px, which is the containment
+     JOB-3359 actually needed. */
+  table-layout: auto;
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
 }
 
