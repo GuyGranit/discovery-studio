@@ -83,9 +83,12 @@ At minimum for a working DEV deploy: `ADMIN_API_TOKEN`, `AI1_ADMIN_PASSWORD`,
 `APP_HOSTNAME`. `AI1_ADMIN_PASSWORD` gates `/center`'s AI1-Admin sign-in
 form (JOB-3950, decision 141) — the Integrations value `other:ai1-admin`
 (field `api_key`), delivered by `o-secret-push`, same as every other org
-app. `DISCOVERY_AGENT_API_KEY` is optional — if unset, the interviewer
+app. `DISCOVERY_AGENT_OLLAMA_URL` is optional — if unset, the interviewer
 agent runs on its deterministic offline engine instead of calling out to a
-model (see `lib/interviewer.ts`).
+model (see `lib/interviewer.ts`); to run the real engine, set it to
+`http://host.docker.internal:11434/api/chat` (this compose file's
+`extra_hosts` makes that hostname reach the host's `ai-ollama` container —
+no cloud provider, no API key, ever).
 
 ## What this doc does not cover
 

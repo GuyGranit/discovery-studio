@@ -163,8 +163,10 @@ export async function startSession(token: string): Promise<
   return { ok: true, session, customer: check.customer!, pass };
 }
 
-/** Rough token estimate for the conversation stand-in (the real discovery
- * agent, and its real token accounting, is a separate piece of work). */
+/** Rough token estimate, used only when the engine that produced a turn
+ * didn't return a real count — the deterministic offline engine never has
+ * one, and the real local-Ollama engine (lib/interviewer-llm.ts) only has
+ * one when the model's own response includes it. */
 function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
 }
