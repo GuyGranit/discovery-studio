@@ -91,6 +91,18 @@ describe("acceptance: pass model and controls", () => {
       expect(endBody1.pass.sessionsRemaining).toBe(2);
       expect(endBody1.pass.state).toBe("active");
 
+      // JOB-4927: the customer gets their finished spec/summary right at
+      // session end, and can still download it from the same session link.
+      expect(endBody1.specMarkdown).toContain("# Discovery spec");
+      const specRoute = await import("@/app/api/session/spec/route");
+      const downloadRes = await specRoute.GET(
+        new NextRequest(new Request(`http://localhost/api/session/spec?sessionId=${sessionId1}`)),
+      );
+      expect(downloadRes.status).toBe(200);
+      expect(downloadRes.headers.get("content-disposition")).toContain("attachment");
+      const downloaded = await downloadRes.text();
+      expect(downloaded).toBe(endBody1.specMarkdown);
+
       // 7: a second session for the same customer works, and cost accumulates.
       const startRes2 = await startRoute.POST(jsonRequest("http://localhost/api/session/start", { token }));
       expect(startRes2.status).toBe(200);

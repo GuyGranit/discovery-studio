@@ -60,6 +60,23 @@ correctly refuses today. A real, separate "DEV · ready" card (JOB-4869)
 was filed to Guy's board with the address, the AI1-Admin sign-in, and the
 numbered steps — see `docs/ACCEPTANCE-CARD-JOB-4866.md`.
 
+**Re-confirmed again 2026-12-11 (JOB-4971):** `~/ledger/fleet/probe.jsonl`'s
+continuous probe of this hostname (latest row checked, 2026-12-11T04:56
+UTC) still 302s straight into Cloudflare Access's own login page
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`) —
+unchanged since JOB-3951 (2026-11-26). Guy withdrew JOB-4869 (the card
+§1 above filed) on 2026-12-10, naming a new card's one precondition as
+"walked it on the DEV address" — still not satisfiable from this lane
+for the same reason: the one-time PIN goes only to `guy@granitcorp.com`,
+and no service token or header-trust bypass for this hostname exists
+anywhere in this repo or this lane's secrets (re-checked, same null
+result as every prior job). This re-walk (after porting JOB-4924's
+table word-break fix — see `docs/ACCEPTANCE-CARD-JOB-4971.md`) still ran
+on loopback for that reason: 11/11
+checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
+pack. No third card was filed asking Guy to accept the same gap he
+already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
+
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
 Two separate doors — Guy never uses the customer one, and a customer

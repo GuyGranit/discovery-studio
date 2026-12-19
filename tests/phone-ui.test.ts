@@ -34,4 +34,20 @@ describe("phone-size CSS invariants (JOB-3359)", () => {
     const centerPage = readFileSync(path.join(repoRoot, "app/center/page.tsx"), "utf8");
     expect(centerPage).toMatch(/className="table-scroll"/);
   });
+
+  it("gives table columns a floor so auto-layout can't use word-break to shrink ordinary words to one letter per line (JOB-4924)", () => {
+    // table-layout: auto alone is not enough: word-break: break-word lets a
+    // column shrink to a single character's width, so auto-layout happily
+    // satisfies width: 100% by breaking every word instead of widening the
+    // table into .table-scroll's own overflow-x: auto, as confirmed by a
+    // real 390px walk (docs/uat/ready-walk-2026-12-09-JOB-4866/
+    // 04-center-after-activate.png broke "Discovery"/"Walker"/"Sessions"
+    // one letter per line). A min-width floor forces auto-layout to size
+    // columns from content first, so break-word only fires on a token that
+    // truly can't fit a column on its own -- the one case JOB-3359 wrote it
+    // for.
+    const tableRule = css.match(/\btable\s*\{[^}]*\}/);
+    expect(tableRule?.[0]).toMatch(/table-layout:\s*auto/);
+    expect(tableRule?.[0]).toMatch(/min-width:\s*\d+px/);
+  });
 });

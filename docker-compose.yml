@@ -24,6 +24,11 @@ services:
       DATA_DIR: /data
     volumes:
       - discovery_studio_data:/data
+    # Lets DISCOVERY_AGENT_OLLAMA_URL=http://host.docker.internal:11434/api/chat
+    # (see .env.example) reach the ai-ollama container, which publishes port
+    # 11434 on the Docker host rather than on this app's `proxy` network.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - proxy
     labels:
