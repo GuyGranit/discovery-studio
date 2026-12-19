@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
-import { customerOverviews } from "@/lib/pass";
+import { customerOverviews, customerSessionUrl } from "@/lib/pass";
 import { ADMIN_SESSION_COOKIE, AI1_ADMIN_EMAIL, isAi1AdminSession } from "@/lib/admin";
 import { activatePass, adminLogin, adminLogout } from "./actions";
+import { CustomerLink } from "./CustomerLink";
 
 // Guy's customer/pass list changes every time a pass is issued or a
 // session runs — never prerender this page at build time.
@@ -79,6 +80,7 @@ export default async function CenterPage({
               <th>Days remaining</th>
               <th>Token budget remaining</th>
               <th>Cost to date</th>
+              <th>Customer link</th>
             </tr>
           </thead>
           <tbody>
@@ -86,23 +88,33 @@ export default async function CenterPage({
               passes.length === 0 ? (
                 <tr key={customer.customerId}>
                   <td>{customer.name}</td>
-                  <td colSpan={5}>no pass issued</td>
+                  <td colSpan={6}>no pass issued</td>
                 </tr>
               ) : (
-                passes.map((pass) => (
-                  <tr key={pass.passId}>
-                    <td>{customer.name}</td>
-                    <td>{pass.state}</td>
-                    <td>
-                      {pass.sessionsRemaining} / {pass.sessionsTotal}
-                    </td>
-                    <td>{pass.remainingDays}</td>
-                    <td>
-                      {pass.tokenBudgetRemaining} / {pass.tokenBudget}
-                    </td>
-                    <td>{formatUsd(costToDateUsd)}</td>
-                  </tr>
-                ))
+                passes.map((pass) => {
+                  const url = customerSessionUrl(pass.token);
+                  return (
+                    <tr key={pass.passId}>
+                      <td>{customer.name}</td>
+                      <td>{pass.state}</td>
+                      <td>
+                        {pass.sessionsRemaining} / {pass.sessionsTotal}
+                      </td>
+                      <td>{pass.remainingDays}</td>
+                      <td>
+                        {pass.tokenBudgetRemaining} / {pass.tokenBudget}
+                      </td>
+                      <td>{formatUsd(costToDateUsd)}</td>
+                      <td>
+                        {url ? (
+                          <CustomerLink url={url} customerName={customer.name} email={customer.email} />
+                        ) : (
+                          "APP_HOSTNAME not set"
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
               ),
             )}
           </tbody>
