@@ -240,6 +240,18 @@ export async function endSession(sessionId: string): Promise<{ session: SessionR
   return { session, pass, spec };
 }
 
+/**
+ * The address Guy hands (or e-mails) a customer to start their session —
+ * APP_HOSTNAME is DEV's reverse-proxy hostname (docs/DEPLOY-DEV.md), never
+ * hardcoded here. Null when it isn't configured, so the Center can say so
+ * instead of handing out a broken link.
+ */
+export function customerSessionUrl(token: string): string | null {
+  const host = process.env.APP_HOSTNAME;
+  if (!host) return null;
+  return `https://${host}/session/${token}`;
+}
+
 export interface CustomerOverview {
   customer: Customer;
   passes: Array<Pass & { state: PassState; remainingDays: number }>;
