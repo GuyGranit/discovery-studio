@@ -102,6 +102,19 @@ forked at): `npm test` 50/50, `npm run build` clean,
 re-written for this build; `tls_verified: false` reported honestly, same
 unresolved reason as every prior pack. No new card filed — see
 `docs/ACCEPTANCE-CARD-JOB-5729.md`.
+**Re-confirmed again 2026-12-19 (JOB-5574):** `~/ledger/fleet/probe.jsonl`'s
+continuous probe of this hostname, latest row checked 2026-12-19T02:13:03
+UTC, still 302s straight into Cloudflare Access's own login
+(`service_token_status: false`) — unchanged since JOB-3951. Between
+JOB-4971 and this job, eight dispatch attempts (JOB-4925, JOB-5079,
+JOB-5436, JOB-5451, JOB-5460 and others) never got far enough to re-run
+this check — each hit a dispatch/build-wait tooling gap, not this one —
+and JOB-5471 (2026-12-17) found the *other* address this product's intake
+names, `https://discover.granitcorp.com`, now answering `502` (DNS exists,
+app isn't) rather than not resolving at all, still not the address this
+section is about. This job's own re-walk: 11/11 checks, 4/4 ready steps,
+`tls_verified: false` again honestly reported. No fourth card filed, same
+reasons as JOB-4971 — see `docs/ACCEPTANCE-CARD-JOB-5574.md`.
 
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
