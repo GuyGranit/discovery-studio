@@ -77,6 +77,31 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-20 (JOB-5729), and already re-confirmed once
+more between the entry above and this one:** `JOB-5574` (merged
+`b3fc8c4`, same day, a few hours before this job) already re-ran this
+exact check and reached the identical conclusion — see its
+`docs/ACCEPTANCE-CARD-JOB-5574.md` (not present on this job's branch,
+which forked before that merge; read from `origin/main`). This job
+re-confirmed independently rather than assuming JOB-5574 still holds:
+the continuous probe (`~/ledger/fleet/probe.jsonl`) still 302s into
+Cloudflare Access's login (`service_token_status: false`) as late as
+2026-12-20T16:04 UTC, and a direct request from this lane at ~18:06 UTC
+the same day got the same result. `discover.granitcorp.com` (named in
+this job's own brief as "where Discovery Studio exists") is a *different*,
+currently-broken hostname — it 502s from this host (tunnel failure, not
+Cloudflare Access), separate from and not a substitute for the one real,
+registered DEV address above; `JOB-5471`/`JOB-5436`/`JOB-5492` already
+hit and recorded that 502 the same day. Guy's 2026-12-10 precondition
+("walked it on the DEV address") remains structurally unmet from this
+lane for the reason recorded since JOB-3951. Fresh ready walk against
+this branch's own build (`1325f01`, the commit this job's workspace
+forked at): `npm test` 50/50, `npm run build` clean,
+`tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready steps —
+`docs/uat/ready-walk-2026-12-20-JOB-5729/`. `o-uat pack discovery-studio`
+re-written for this build; `tls_verified: false` reported honestly, same
+unresolved reason as every prior pack. No new card filed — see
+`docs/ACCEPTANCE-CARD-JOB-5729.md`.
 **Re-confirmed again 2026-12-19 (JOB-5574):** `~/ledger/fleet/probe.jsonl`'s
 continuous probe of this hostname, latest row checked 2026-12-19T02:13:03
 UTC, still 302s straight into Cloudflare Access's own login
