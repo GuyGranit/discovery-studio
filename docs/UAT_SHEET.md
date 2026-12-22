@@ -77,6 +77,26 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-22 (JOB-5451):** same wall, re-checked live
+rather than assumed: `~/ledger/fleet/probe.jsonl`'s continuous probe of
+`discovery-studio.dev.agenticaination.com`, latest row checked
+2026-12-22T07:05:42 UTC (minutes before this job's own walk), still 302s
+into Cloudflare Access's own login — unchanged since JOB-3951. This job
+also re-checked the address this prompt itself named,
+`https://discover.granitcorp.com/`: it is not live. Per `APPS.yaml` and
+`PATHS.yaml`, that hostname is the planned *customer-facing PROD* name,
+returning only at PROD bring-up (Namecheap) — it has no DNS record today,
+which is why `~/ledger/fleet/probe.jsonl` has no entry for it at all (contrast
+the hostname above, which is probed every 10 minutes). The one live
+DEV address remains the one in this section. A fresh walk against the
+current build (`a59c139`, which also carries JOB-4928's real-Ollama
+interviewer wiring, unreleased at JOB-4971's walk) still ran on
+loopback for the same Access reason: 11/11 checks, 4/4 ready steps,
+`tls_verified: false` reported honestly — `docs/uat/ready-walk-2026-12-22-JOB-5451/`.
+No new card was filed, for the same reason JOB-4971 already gave: Guy's
+own precondition for a new card (walked on the DEV address itself) is
+still structurally unmet from this lane.
+
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
 Two separate doors — Guy never uses the customer one, and a customer
