@@ -1,5 +1,62 @@
 # Discovery Studio — re-walked on the current build, still the same wall, no new card (JOB-5451)
 
+## Continuation, 2026-12-23: caught up to `origin/main`, re-walked again
+
+This job's own branch sat unmerged for a day while three more commits
+landed on `origin/main` for this exact product: `JOB-4925` (`/center`
+customer-link copy/e-mail), `JOB-5574` and `JOB-5729` (both independent
+re-runs of this same "re-walk, re-confirm the Access wall, no new card"
+ask, merged `#39`/`#40`). Rather than push the 2026-12-22 commit below
+as-is against a build three commits stale, this continuation:
+
+1. Merged `origin/main` into this branch (clean, no conflicts — the two
+   sets of edits landed in different files/positions).
+2. Re-verified the wall live, independently of this job's own
+   2026-12-22 check and of `JOB-5574`/`JOB-5729`'s: `GET
+   https://discovery-studio.dev.agenticaination.com/` through the egress
+   proxy (`o-egress check` allows both hosts; a bare `urllib` request
+   without a browser `User-Agent` gets Cloudflare's own bot-challenge
+   `error code: 1010`, not the real result — worth remembering for
+   whoever re-runs this check next) still lands on Cloudflare Access's
+   "Sign in" page, same as the continuous probe's own latest row
+   (`2026-12-23T13:26:48 UTC`). `GET https://discover.granitcorp.com/`
+   still `Tunnel connection failed: 502 Bad Gateway`, matching
+   `JOB-5574`/`JOB-5729`/`JOB-5460`'s 2026-12-19 through 2026-12-22
+   findings — unrelated hostname, unrelated failure, still not a
+   substitute for the DEV address above.
+3. Re-ran the full ready walk against the merged build (`71ffd2e`):
+   `npm test` 50/50, `npm run build` clean,
+   `tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready steps —
+   `docs/uat/ready-walk-2026-12-23-JOB-5451/`. Started the production
+   server via `node .next/standalone/server.js` (the Dockerfile's own
+   invocation) instead of `npm run start`/`next start`, which just warns
+   and does not serve under this repo's `output: "standalone"` config
+   (present since the very first DEV-deploy commit, `#3` — not a
+   regression, just the correct way to run this build locally).
+4. Fixed a stale line the walk's own `script.json` had carried unchanged
+   through `JOB-5574` and `JOB-5729`: it told the operator to copy the
+   customer's link "from your own admin view or the API" because
+   `/center` had "no 'copy link' button yet" — true when that wording was
+   first written, false since `JOB-4925` (merged before both of those
+   jobs ran, so they re-walked past the fix without noticing the doc was
+   stale). The numbered steps now say to click `/center`'s "Copy link"
+   button.
+5. `o-uat pack discovery-studio --build 71ffd2e ...` re-written;
+   `o-uat status discovery-studio` → `complete: false` for the one
+   unchanged reason (`tls_verified: false`); `o-uat card
+   discovery-studio` → refused, same reason. No new card filed — same
+   decision as every prior re-confirmation, for the same reason.
+6. Found, not reconciled: `o/JOB-5460-auto` is a separate, already-pushed
+   branch (fetched to inspect, not merged) built on the same `71ffd2e`
+   tip, which reached the identical conclusion independently and numbers
+   itself the "sixth" refusal. That branch and this one are parallel
+   dispatches of the same prompt re-fire; left for whoever reviews both
+   to dedupe rather than guessed at here.
+
+No PROD, DNS, or Cloudflare Access change. Nothing posted publicly.
+
+## Original walk, 2026-12-22
+
 Prompt 335 re-fired again with the same ask JOB-4866 (2026-12-09), JOB-4924
 (2026-12-10) and JOB-4971 (2026-12-11) already carried out: walk Discovery
 Studio as a user on DEV, then file the ready card with the address, the
@@ -132,6 +189,26 @@ item), so no actual card conflict occurred. Not this job's place to
 reconcile further — noted for whoever reviews both.
 
 ## Evidence
+
+**2026-12-23 continuation:**
+
+- `npm test`: 50/50 passing (`vitest run`, this branch after merging
+  `origin/main`).
+- `npm run build`: clean.
+- `tools/uat/ready_walk_job4866.py` against the merged build (`71ffd2e`),
+  served via `node .next/standalone/server.js`: 11/11 checks, 4/4 ready
+  steps — `docs/uat/ready-walk-2026-12-23-JOB-5451/`.
+- `~/ledger/fleet/probe.jsonl`: latest checked row 2026-12-23T13:26:48
+  UTC, still Cloudflare Access-gated. A direct `GET` through the egress
+  proxy at the same time landed on the same Access "Sign in" page. A
+  direct `GET` to `https://discover.granitcorp.com/` at the same time:
+  `Tunnel connection failed: 502 Bad Gateway`.
+- `o-uat status discovery-studio`: `pack: true, complete: false,
+  build_id: 71ffd2e`. `o-uat card discovery-studio`: refused,
+  `tls_verified: false`.
+- Guy's board: unchanged — no card filed, `JOB-4869` stays withdrawn.
+
+**2026-12-22, original walk:**
 
 - `npm test`: 45/45 passing (`vitest run`, 2026-12-22, this branch).
 - `npm run build`: clean.

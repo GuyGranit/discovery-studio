@@ -77,6 +77,45 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-23 (JOB-5451, continued):** this job's own
+branch had fallen three commits behind `origin/main` (`JOB-4925`,
+`JOB-5574`, `JOB-5729` all merged after this branch forked and after its
+own first walk above) — merged forward before doing anything else, so
+this re-walk runs the actual current build, not a stale fork point. Wall
+re-checked two ways, both live and independent of the continuous probe:
+the probe's own latest row (`2026-12-23T13:26:48 UTC`, minutes before
+this check) still shows a 302 straight into Cloudflare Access's login
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`); a
+direct request from this lane through the egress proxy at the same time
+got the identical result — HTTP 200 whose body is Cloudflare Access's own
+"Sign in" page, not the app. A direct request to
+`https://discover.granitcorp.com/` (the address this job's own brief
+names) still gets `Tunnel connection failed: 502 Bad Gateway`, same as
+`JOB-5574`/`JOB-5729`/`JOB-5460` already found on 2026-12-19 through
+2026-12-22 — still a different, unrelated, currently-broken hostname, not
+a substitute DEV address. Guy's 2026-12-10 precondition for a new card
+("walked it on the DEV address") remains structurally unmet. Fresh ready
+walk against the current build (`71ffd2e`, the tip after the merge — this
+job's own merge commit touches no app code): `npm test` 50/50, `npm run
+build` clean, `tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready
+steps — `docs/uat/ready-walk-2026-12-23-JOB-5451/` (run via `node
+.next/standalone/server.js`, matching the Dockerfile's own production
+invocation, since `next start` warns and does not actually serve when
+`output: "standalone"` is set — same config since this product's first
+DEV-deploy commit, not new). Also corrected a stale line in the walk's own
+`script.json`: it still described copying the customer's link "from your
+own admin view or the API" because `/center` had "no 'copy link' button
+yet" — `JOB-4925` added one two merges ago; the numbered steps now say to
+click it. `o-uat pack discovery-studio --build 71ffd2e` re-written;
+`tls_verified: false` reported honestly, same unresolved reason as every
+prior pack; `o-uat card discovery-studio` refused for the same reason.
+No new card filed, same reasoning as every prior re-confirmation. One
+more thing found, not reconciled here: `o/JOB-5460-auto` is a separate,
+already-pushed, still-unmerged sibling branch (built on the same
+`71ffd2e` tip) that reached the identical conclusion and numbers itself
+the "sixth" refusal — this job and that one are parallel dispatches of
+the same ask; left for whoever reviews both to dedupe.
+
 **Re-confirmed again 2026-12-22 (JOB-5451):** same wall, re-checked live
 rather than assumed: `~/ledger/fleet/probe.jsonl`'s continuous probe of
 `discovery-studio.dev.agenticaination.com`, latest row checked
