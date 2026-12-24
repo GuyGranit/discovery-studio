@@ -1,5 +1,58 @@
 # Discovery Studio — re-walked on the current build, still the same wall, no new card (JOB-5451)
 
+## Continuation, 2026-12-24: re-fired again, build unchanged, still the same wall
+
+Prompt 335 re-fired a sixth-plus time for this item. `origin/main` has not
+moved since the 2026-12-23 continuation below (`git rev-list
+--left-right --count HEAD...origin/main` → `3 0`, same as before), so this
+is the same build (`470fcf4`), re-walked fresh rather than assumed still
+good.
+
+**Live re-check, two ways:** `~/ledger/fleet/probe.jsonl`'s latest row for
+`discovery-studio.dev.agenticaination.com` (`2026-12-24T05:37:23 UTC`)
+still 302s into Cloudflare Access's own login (`cert_cn:
+*.cloudflareaccess.com`, `service_token_status: false`); a direct request
+through the egress proxy at the same time landed on the identical
+Access "Sign in" page. `https://discover.granitcorp.com/` still `Tunnel
+connection failed: 502 Bad Gateway` — unchanged, still the planned PROD
+customer address, not a substitute. Also checked whether the open
+decision this gap already escalated to Guy (`~/ledger/review/parked/
+DECIDE-JOB-5729-discovery-studio-access.md`, item `Q-44730`: pick
+`widen-access` / `service-token` / `rescope`) had been answered: it is
+still parked, `decided: null`.
+
+**Fresh ready walk, not a stale rerun:** `npm test` 50/50, `npm run
+build` clean. Running `.next/standalone/server.js` the way the last two
+continuations describe turned out to be incomplete on its own —
+Next's standalone output does not carry `.next/static` or `public`;
+the Dockerfile copies both in as separate steps before the container
+ever runs. Without that copy, every `/_next/static/*` request 404s, the
+client bundle never loads, and the session page hangs forever on
+"Starting your session…" with no error surfaced (confirmed by capturing
+the browser's own console/network events). Not a product regression —
+a gap in how this lane has been invoking the Dockerfile's own server
+locally, now written down in `docs/UAT_SHEET.md` §1 so the next re-walk
+does not lose time to it. Copied `.next/static` and `public` into the
+standalone output to match the Dockerfile, then
+`tools/uat/ready_walk_job4866.py` ran clean: 11/11 checks, 4/4 ready
+steps — `docs/uat/ready-walk-2026-12-24-JOB-5451/`.
+
+`o-uat pack discovery-studio --build 470fcf4 ...` rewritten (the shared
+`pack.json` had again been overwritten in the meantime by a concurrent
+dispatch's own run, build `7c7e27b` from `/tmp/JOB-5460/` — the same
+last-write-wins sharing the 2026-12-23 continuation already flagged, not
+reconciled here either); `o-uat status discovery-studio` →
+`complete: false`, same unresolved reason (`tls_verified: false`);
+`o-uat card discovery-studio` → refused, same reason.
+
+No new card filed — same decision as every prior re-confirmation, same
+reason: Guy's 2026-12-10 withdrawal of JOB-4869 named one precondition
+("walked it on the DEV address") this lane still cannot meet, and a
+decision card already sits with him asking him to resolve the gate that
+blocks it. Sending another near-identical card would repeat exactly the
+noise his withdrawal asked O to stop. No PROD, DNS, or Cloudflare Access
+change. Nothing posted publicly.
+
 ## Continuation, 2026-12-23: caught up to `origin/main`, re-walked again
 
 This job's own branch sat unmerged for a day while three more commits
@@ -189,6 +242,26 @@ item), so no actual card conflict occurred. Not this job's place to
 reconcile further — noted for whoever reviews both.
 
 ## Evidence
+
+**2026-12-24 continuation:**
+
+- `npm test`: 50/50 passing.
+- `npm run build`: clean.
+- `tools/uat/ready_walk_job4866.py` against the same build (`470fcf4`),
+  served via `node .next/standalone/server.js` with `.next/static` and
+  `public` copied in to match the Dockerfile: 11/11 checks, 4/4 ready
+  steps — `docs/uat/ready-walk-2026-12-24-JOB-5451/`.
+- `~/ledger/fleet/probe.jsonl`: latest checked row 2026-12-24T05:37:23
+  UTC, still Cloudflare Access-gated. A direct `GET` through the egress
+  proxy at the same time landed on the same Access "Sign in" page. A
+  direct `GET` to `https://discover.granitcorp.com/` at the same time:
+  `Tunnel connection failed: 502 Bad Gateway`.
+- `~/ledger/review/parked/DECIDE-JOB-5729-discovery-studio-access.md`
+  (item `Q-44730`): still `decided: null`, unanswered.
+- `o-uat status discovery-studio`: `pack: true, complete: false,
+  build_id: 470fcf4`. `o-uat card discovery-studio`: refused,
+  `tls_verified: false`.
+- Guy's board: unchanged — no card filed, `JOB-4869` stays withdrawn.
 
 **2026-12-23 continuation:**
 

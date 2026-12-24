@@ -77,6 +77,48 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-24 (JOB-5451, continued once more):** Prompt
+335 re-fired again; this branch is still the merged tip (`470fcf4`,
+unchanged from the 2026-12-23 walk below — `origin/main` has not moved).
+Re-checked the wall live two ways: the continuous probe's own latest row
+(`2026-12-24T05:37:23 UTC`) still 302s into Cloudflare Access's login
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`), and a
+direct request through the egress proxy at the same time got the
+identical result — HTTP 200 whose body is Cloudflare Access's own "Sign
+in" page, title `Sign in ・ Cloudflare Access`. `https://discover.
+granitcorp.com/` still `Tunnel connection failed: 502 Bad Gateway`,
+unchanged. Also checked whether Guy had answered the open decision card
+this gap already escalated to him (`DECIDE-JOB-5729-discovery-studio-
+access.md`, item `Q-44730`, asking him to pick `widen-access` /
+`service-token` / `rescope`): still parked, `decided: null` — unanswered.
+
+Fresh evidence this time, not a rerun of stale numbers: `npm test` 50/50,
+`npm run build` clean, then a real ready walk against this exact build —
+`docs/uat/ready-walk-2026-12-24-JOB-5451/`. One wrinkle worth recording so
+the next re-walk does not lose time to it: starting
+`.next/standalone/server.js` directly (as the last two re-walks' commit
+messages describe) is not sufficient on its own — Next's standalone
+output does not carry `.next/static` or `public` with it; the Dockerfile
+copies both in as separate `COPY` steps before the image ever runs. Start
+the standalone server without that copy and every `/_next/static/*` asset
+404s, the client bundle never loads, and the session page hangs forever
+on "Starting your session…" (confirmed by capturing the browser's own
+console/network events — not a product regression, a missing step in how
+this lane has been invoking the Dockerfile's own server locally). Copied
+`.next/static` → `.next/standalone/.next/static` and `public` →
+`.next/standalone/public` before this walk, matching the Dockerfile
+exactly: `tools/uat/ready_walk_job4866.py` then ran clean, 11/11 checks,
+4/4 ready steps. `o-uat pack discovery-studio --build 470fcf4` rewritten
+(the shared `pack.json` had been overwritten again in the meantime by a
+concurrent dispatch's own run, build `7c7e27b` from `/tmp/JOB-5460/`);
+`tls_verified: false` reported honestly, same unresolved reason as every
+prior pack; `o-uat card discovery-studio` refused for the same reason.
+
+No new card filed — same reasoning as every prior re-confirmation: Guy's
+2026-12-10 precondition for a new card is still unmet, and a card already
+sits with him asking for exactly the decision that would unblock it. No
+PROD, DNS, or Cloudflare Access change. Nothing posted publicly.
+
 **Re-confirmed again 2026-12-23 (JOB-5451, continued):** this job's own
 branch had fallen three commits behind `origin/main` (`JOB-4925`,
 `JOB-5574`, `JOB-5729` all merged after this branch forked and after its
