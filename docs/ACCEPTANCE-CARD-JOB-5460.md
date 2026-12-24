@@ -1,5 +1,56 @@
 # Discovery Studio — re-confirmed again, still no new card (JOB-5460)
 
+## Addendum, 2026-12-24: re-fired a second time, still the same answer
+
+Prompt 335 fired again against this same job id, two days after the
+2026-12-22 entry below. Re-checked everything fresh rather than trusting
+the existing doc:
+
+- `git log HEAD..origin/main` / `origin/main..HEAD`: this branch is still
+  exactly one commit ahead of `origin/main` (this job's own 2026-12-22
+  commit) and zero behind — nothing new landed on `main` to merge first.
+- A fresh, direct `CONNECT`-through-the-egress-proxy request (python,
+  not `curl`/`wget`) to `discovery-studio.dev.agenticaination.com` at
+  2026-12-24T04:57:52 UTC got `HTTP/1.1 302 Found` with
+  `Www-Authenticate: Cloudflare-Access resource_metadata=...` — the
+  Access login, not the app. `~/ledger/fleet/probe.jsonl`'s own
+  continuous probe agrees: latest row **2026-12-24T04:47:19.998 UTC**,
+  `cert_cn: *.cloudflareaccess.com`, `service_token_status: false`,
+  `title: "Sign in ・ Cloudflare Access"` — unchanged since JOB-3951
+  (2026-11-26).
+- The same fresh request to `https://discover.granitcorp.com` (this
+  job's own brief's address) got `HTTP/1.1 502 Bad Gateway` again. The
+  continuous probe no longer carries rows for this hostname past
+  2026-11-24 (2168 rows, all ending that day) — it has dropped out of
+  the fleet's active probe targets, not recovered; the fresh direct
+  check today is the only current evidence, and it is still down.
+- `Q-44730` (parked at
+  `~/ledger/review/parked/DECIDE-JOB-5729-discovery-studio-access.md`,
+  asking Guy to pick `widen-access` / `service-token` / `rescope`) is
+  still `decided: null`. It does not appear in `o-board open --json`'s
+  current list at all, confirming it is parked (not delivered to Guy's
+  live board), still unanswered, still the one open decision this
+  blocker needs. Filing a competing "ready" card over the same gap would
+  still be the exact noise Guy's 2026-12-10 withdrawal asked O to stop
+  sending — none filed, for the same reason as every entry below.
+
+Kept the pack current instead, against this branch's own build
+(`7c7e27b`, unchanged from the 2026-12-22 commit): `npm test` 50/50,
+`npm run build` clean, `tools/uat/ready_walk_job4866.py` against a fresh
+`next start` on loopback: **11/11 checks, 4/4 ready steps**, no
+regressions — `docs/uat/ready-walk-2026-12-24-JOB-5460/`. `o-uat pack
+discovery-studio --build 7c7e27b ...` rewritten; `o-uat status
+discovery-studio` → `pack: true, complete: false, walk_rule_problems:
+[]`, same honest unresolved reason (`tls_verified: false`) as every
+prior pack. `o-uat card discovery-studio` mechanically refuses:
+"no complete pack with every feature passing; walk rule: the ready
+check was not run with certificate checking on" — the same refusal
+every prior job already got, re-confirmed directly rather than assumed.
+
+No new card filed. Guy's board is unchanged by this pass: `JOB-4869`
+stays withdrawn, `Q-44730` stays open and unanswered.
+
+
 Prompt 335 re-fired the same ask JOB-4866 (2026-12-09), JOB-4924
 (2026-12-10), JOB-4971 (2026-12-11), JOB-5574 (2026-12-19) and JOB-5729
 (2026-12-20) already carried out: "walk it as a user on DEV and send Guy
