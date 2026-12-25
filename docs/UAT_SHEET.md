@@ -77,6 +77,106 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-24 (JOB-5451, continued once more):** Prompt
+335 re-fired again; this branch is still the merged tip (`470fcf4`,
+unchanged from the 2026-12-23 walk below — `origin/main` has not moved).
+Re-checked the wall live two ways: the continuous probe's own latest row
+(`2026-12-24T05:37:23 UTC`) still 302s into Cloudflare Access's login
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`), and a
+direct request through the egress proxy at the same time got the
+identical result — HTTP 200 whose body is Cloudflare Access's own "Sign
+in" page, title `Sign in ・ Cloudflare Access`. `https://discover.
+granitcorp.com/` still `Tunnel connection failed: 502 Bad Gateway`,
+unchanged. Also checked whether Guy had answered the open decision card
+this gap already escalated to him (`DECIDE-JOB-5729-discovery-studio-
+access.md`, item `Q-44730`, asking him to pick `widen-access` /
+`service-token` / `rescope`): still parked, `decided: null` — unanswered.
+
+Fresh evidence this time, not a rerun of stale numbers: `npm test` 50/50,
+`npm run build` clean, then a real ready walk against this exact build —
+`docs/uat/ready-walk-2026-12-24-JOB-5451/`. One wrinkle worth recording so
+the next re-walk does not lose time to it: starting
+`.next/standalone/server.js` directly (as the last two re-walks' commit
+messages describe) is not sufficient on its own — Next's standalone
+output does not carry `.next/static` or `public` with it; the Dockerfile
+copies both in as separate `COPY` steps before the image ever runs. Start
+the standalone server without that copy and every `/_next/static/*` asset
+404s, the client bundle never loads, and the session page hangs forever
+on "Starting your session…" (confirmed by capturing the browser's own
+console/network events — not a product regression, a missing step in how
+this lane has been invoking the Dockerfile's own server locally). Copied
+`.next/static` → `.next/standalone/.next/static` and `public` →
+`.next/standalone/public` before this walk, matching the Dockerfile
+exactly: `tools/uat/ready_walk_job4866.py` then ran clean, 11/11 checks,
+4/4 ready steps. `o-uat pack discovery-studio --build 470fcf4` rewritten
+(the shared `pack.json` had been overwritten again in the meantime by a
+concurrent dispatch's own run, build `7c7e27b` from `/tmp/JOB-5460/`);
+`tls_verified: false` reported honestly, same unresolved reason as every
+prior pack; `o-uat card discovery-studio` refused for the same reason.
+
+No new card filed — same reasoning as every prior re-confirmation: Guy's
+2026-12-10 precondition for a new card is still unmet, and a card already
+sits with him asking for exactly the decision that would unblock it. No
+PROD, DNS, or Cloudflare Access change. Nothing posted publicly.
+
+**Re-confirmed again 2026-12-23 (JOB-5451, continued):** this job's own
+branch had fallen three commits behind `origin/main` (`JOB-4925`,
+`JOB-5574`, `JOB-5729` all merged after this branch forked and after its
+own first walk above) — merged forward before doing anything else, so
+this re-walk runs the actual current build, not a stale fork point. Wall
+re-checked two ways, both live and independent of the continuous probe:
+the probe's own latest row (`2026-12-23T13:26:48 UTC`, minutes before
+this check) still shows a 302 straight into Cloudflare Access's login
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`); a
+direct request from this lane through the egress proxy at the same time
+got the identical result — HTTP 200 whose body is Cloudflare Access's own
+"Sign in" page, not the app. A direct request to
+`https://discover.granitcorp.com/` (the address this job's own brief
+names) still gets `Tunnel connection failed: 502 Bad Gateway`, same as
+`JOB-5574`/`JOB-5729`/`JOB-5460` already found on 2026-12-19 through
+2026-12-22 — still a different, unrelated, currently-broken hostname, not
+a substitute DEV address. Guy's 2026-12-10 precondition for a new card
+("walked it on the DEV address") remains structurally unmet. Fresh ready
+walk against the current build (`71ffd2e`, the tip after the merge — this
+job's own merge commit touches no app code): `npm test` 50/50, `npm run
+build` clean, `tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready
+steps — `docs/uat/ready-walk-2026-12-23-JOB-5451/` (run via `node
+.next/standalone/server.js`, matching the Dockerfile's own production
+invocation, since `next start` warns and does not actually serve when
+`output: "standalone"` is set — same config since this product's first
+DEV-deploy commit, not new). Also corrected a stale line in the walk's own
+`script.json`: it still described copying the customer's link "from your
+own admin view or the API" because `/center` had "no 'copy link' button
+yet" — `JOB-4925` added one two merges ago; the numbered steps now say to
+click it. `o-uat pack discovery-studio --build 71ffd2e` re-written;
+`tls_verified: false` reported honestly, same unresolved reason as every
+prior pack; `o-uat card discovery-studio` refused for the same reason.
+No new card filed, same reasoning as every prior re-confirmation. One
+more thing found, not reconciled here: `o/JOB-5460-auto` is a separate,
+already-pushed, still-unmerged sibling branch (built on the same
+`71ffd2e` tip) that reached the identical conclusion and numbers itself
+the "sixth" refusal — this job and that one are parallel dispatches of
+the same ask; left for whoever reviews both to dedupe.
+
+**Re-confirmed again 2026-12-22 (JOB-5451):** same wall, re-checked live
+rather than assumed: `~/ledger/fleet/probe.jsonl`'s continuous probe of
+`discovery-studio.dev.agenticaination.com`, latest row checked
+2026-12-22T07:05:42 UTC (minutes before this job's own walk), still 302s
+into Cloudflare Access's own login — unchanged since JOB-3951. This job
+also re-checked the address this prompt itself named,
+`https://discover.granitcorp.com/`: it is not live. Per `APPS.yaml` and
+`PATHS.yaml`, that hostname is the planned *customer-facing PROD* name,
+returning only at PROD bring-up (Namecheap) — it has no DNS record today,
+which is why `~/ledger/fleet/probe.jsonl` has no entry for it at all (contrast
+the hostname above, which is probed every 10 minutes). The one live
+DEV address remains the one in this section. A fresh walk against the
+current build (`a59c139`, which also carries JOB-4928's real-Ollama
+interviewer wiring, unreleased at JOB-4971's walk) still ran on
+loopback for the same Access reason: 11/11 checks, 4/4 ready steps,
+`tls_verified: false` reported honestly — `docs/uat/ready-walk-2026-12-22-JOB-5451/`.
+No new card was filed, for the same reason JOB-4971 already gave: Guy's
+own precondition for a new card (walked on the DEV address itself) is
+still structurally unmet from this lane.
 **Re-confirmed again 2026-12-20 (JOB-5729), and already re-confirmed once
 more between the entry above and this one:** `JOB-5574` (merged
 `b3fc8c4`, same day, a few hours before this job) already re-ran this
