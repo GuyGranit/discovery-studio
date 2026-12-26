@@ -77,6 +77,50 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-27 (JOB-6509):** Prompt 335 re-fired a ninth-plus
+time, same premise every prior job already corrected —
+`https://discover.granitcorp.com/` is still the planned PROD customer name
+(`APPS.yaml`, `PATHS.yaml:277`, still unfixed), not where Discovery Studio can
+be reached; the one live DEV hostname is unchanged. This branch forked at
+`origin/main`'s tip (`1d18893`, JOB-6277's own merge) with nothing new landed
+on main since, so this is a re-walk of the current build, not a stale one.
+
+Checked the wall live right now, via the continuous probe rather than a
+direct request (this builder lane carries no `curl`/raw-HTTP tool, by
+design): `~/ledger/fleet/probe.jsonl`'s latest row for this hostname
+(`2026-12-26T22:49:35.520Z`, written to disk at essentially the same instant
+this check ran) still 302s into Cloudflare Access's own "Sign in" page
+(`cert_cn: *.cloudflareaccess.com`, `service_token_status: false`) — unchanged
+since JOB-3951. The parked decision this gap already escalated to Guy
+(`~/ledger/review/parked/DECIDE-JOB-5729-discovery-studio-access.md`, item
+`Q-44730`: `widen-access` / `service-token` / `rescope`) is still
+`decided: null`; the file's own mtime (2026-12-20), `~/ledger/decided/log.jsonl`
+(no `Q-44730` entry), and `~/ledger/conversation/guy.jsonl` (live and current
+— last row `2026-12-26T22:47:17Z`, minutes before this check, no mention of
+`Q-44730` or either option word anywhere in it) all confirm no reply has
+landed since it was filed.
+
+Fresh ready walk against this exact build (`1d18893`), not assumed still
+good: `npm ci` (workspace had no `node_modules`), `npm test` 50/50 (incl.
+`tests/awareness.test.ts`'s 6), `npm run build` clean (Next.js 16.4.5,
+Turbopack). Ran the Dockerfile's own production invocation, `node
+.next/standalone/server.js`, with `.next/static` copied in first to match the
+image build (this repo has no `public/` directory to copy, unlike JOB-5451's
+note); `tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready steps —
+`docs/uat/ready-walk-2026-12-27-JOB-6509/`. `o-uat pack discovery-studio
+--build 1d18893 --ready ...` written; `o-uat status discovery-studio` →
+`complete: false`; `o-uat card discovery-studio` → refused, same unresolved
+reason, `tls_verified: false`.
+
+No new card filed — same reasoning as every prior re-confirmation since
+JOB-4971: Guy's 2026-12-10 withdrawal of JOB-4869 named one precondition for
+a new card ("walked it on the DEV address as AI1-Admin") that this lane still
+cannot meet while the Access gate stays scoped to `guy@granitcorp.com` alone
+and the decision that would widen it sits unanswered. Sending another card
+that still says `tls_verified: false` would repeat exactly the noise his
+withdrawal asked O to stop. No PROD, DNS, or Cloudflare Access change.
+Nothing posted publicly.
+
 **Re-confirmed again 2026-12-25 (JOB-6277):** Prompt 335 re-fired an eighth-
 plus time with the same premise this job's own brief repeats —
 `https://discover.granitcorp.com/` as where "Discovery Studio exists" — the
