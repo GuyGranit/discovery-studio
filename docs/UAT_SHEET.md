@@ -355,6 +355,32 @@ section is about. This job's own re-walk: 11/11 checks, 4/4 ready steps,
 `tls_verified: false` again honestly reported. No fourth card filed, same
 reasons as JOB-4971 — see `docs/ACCEPTANCE-CARD-JOB-5574.md`.
 
+**Re-confirmed again 2026-12-22 (JOB-5436):** this job's own branch
+forked at `a59c139` (JOB-4928), three commits behind `origin/main`, and
+fast-forwarded onto it (`71ffd2e`) before doing anything else, rather
+than re-deriving JOB-5574/JOB-5729's already-merged work. JOB-5574's own
+doc names this exact job among eight earlier dispatch attempts that never
+got far enough to re-run this check; this dispatch did. A fresh, direct,
+read-only probe of `discovery-studio.dev.agenticaination.com` (the same
+`probe_one` code the continuous 10-minute timer runs, called directly at
+~02:45 UTC) got the identical result the timer's own log shows at
+02:35:36 UTC: a 302 straight into Cloudflare Access's own login,
+`service_token_status: false` — unchanged since JOB-3951.
+`https://discover.granitcorp.com` (the address this job's own brief
+names) is a different, still-broken hostname — a fresh direct probe
+today got the same egress-proxy `502 Bad Gateway` JOB-5471/JOB-5729
+already logged; not a substitute DEV address. Guy's 2026-12-10
+precondition remains structurally unmet from this lane. Fresh ready walk
+against this branch's own build (`71ffd2e`): `npm test` 50/50, `npm run
+build` clean, `tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready
+steps — `docs/uat/ready-walk-2026-12-22-JOB-5436/`. `o-uat pack
+discovery-studio` re-written for this build; `tls_verified: false`
+reported honestly, same unresolved reason as every prior pack. No sixth
+card filed, same reasons as JOB-4971/JOB-5574/JOB-5729 — see
+`docs/ACCEPTANCE-CARD-JOB-5436.md`, which also re-checked the standing
+rule (INT-0123 goal 2): the Tiles dot and the `~/ai1-context` awareness
+install are both unchanged from `docs/AWARENESS-GAP-JOB-4866.md`.
+
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
 Two separate doors — Guy never uses the customer one, and a customer
