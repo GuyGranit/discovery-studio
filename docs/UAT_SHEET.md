@@ -77,6 +77,58 @@ checks, 4/4 ready steps, `tls_verified: false` reported honestly in the
 pack. No third card was filed asking Guy to accept the same gap he
 already named — see `docs/ACCEPTANCE-CARD-JOB-4971.md`.
 
+**Re-confirmed again 2026-12-22 (JOB-5460):** same Prompt 335 ask as
+JOB-4866/4924/4971/5574/5729/5492 before it. Checked fresh, independently,
+before touching anything else — two hostnames, two unrelated results:
+a direct `CONNECT`-through-the-egress-proxy request to
+`discovery-studio.dev.agenticaination.com` at 07:13 UTC today got
+`HTTP/1.1 302 Found` with `Www-Authenticate: Cloudflare-Access
+resource_metadata=...` — still gated, unchanged since JOB-3951; the
+continuous fleet probe (`~/ledger/fleet/probe.jsonl`) agrees, latest row
+2026-12-22T07:05:42 UTC, `service_token_status: false`. The same request
+to `https://discover.granitcorp.com` — the address this job's own brief
+names as "where Discovery Studio exists" — got `HTTP/1.1 502 Bad
+Gateway`, same tunnel/infra failure JOB-5471/JOB-5436/JOB-5492/JOB-5729
+already found and logged, still unresolved and still a different gap
+from the Access wall above. The decision card this blocker actually
+needs (`Q-44730`, filed by JOB-5729, parked in
+`~/ledger/review/parked/DECIDE-JOB-5729-discovery-studio-access.md`,
+asking Guy to pick `widen-access` / `service-token` / `rescope`) is still
+open and still `decided: null` — that is the live ask already in front
+of him; this job does not file a second, competing one. Guy's 2026-12-10
+withdrawal of JOB-4869 named "walked it on the DEV address" as the one
+precondition for a new ready card, and that remains structurally unmet
+from this lane for the same reason every prior job recorded: the
+Cloudflare Access PIN for this hostname still goes only to
+`guy@granitcorp.com`, no service token exists. Fresh ready walk against
+this build (`71ffd2e`): `npm test` 50/50, `npm run build` clean,
+`tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready steps —
+`docs/uat/ready-walk-2026-12-22-JOB-5460/`. `o-uat pack discovery-studio`
+re-written for this build; `tls_verified: false` reported honestly, same
+unresolved reason as every prior pack. No new card filed — see
+`docs/ACCEPTANCE-CARD-JOB-5460.md`.
+
+**Re-confirmed again 2026-12-24 (JOB-5460, second pass):** Prompt 335
+fired again against this same job id, two days after the entry directly
+below. This branch is still exactly one commit ahead of `origin/main`
+(nothing new landed to merge first). A fresh direct check (python,
+through the egress proxy, not `curl`/`wget`) at 04:57:52 UTC today still
+got `HTTP/1.1 302 Found` into Cloudflare Access's own login for
+`discovery-studio.dev.agenticaination.com`; `~/ledger/fleet/probe.jsonl`
+agrees, latest row 2026-12-24T04:47:19 UTC, `service_token_status:
+false` — unchanged since JOB-3951. `https://discover.granitcorp.com`
+still `502 Bad Gateway` (the continuous probe has stopped recording this
+hostname past 2026-11-24, but the fresh direct check today still finds
+it down). `Q-44730` (parked, asking Guy to pick `widen-access` /
+`service-token` / `rescope`) is still `decided: null` and still absent
+from `o-board open`'s live list. Fresh ready walk against this build
+(`7c7e27b`, unchanged): `npm test` 50/50, `npm run build` clean,
+`tools/uat/ready_walk_job4866.py` 11/11 checks, 4/4 ready steps —
+`docs/uat/ready-walk-2026-12-24-JOB-5460/`. `o-uat pack
+discovery-studio` re-written for this build; `tls_verified: false`
+again, and `o-uat card discovery-studio` mechanically refuses. No new
+card filed — see the addendum in `docs/ACCEPTANCE-CARD-JOB-5460.md`.
+
 **Re-confirmed again 2026-12-27 (JOB-6509):** Prompt 335 re-fired a ninth-plus
 time, same premise every prior job already corrected —
 `https://discover.granitcorp.com/` is still the planned PROD customer name
