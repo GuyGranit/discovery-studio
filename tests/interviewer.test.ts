@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { withTempDataDir } from "./test-utils";
 
 describe("spec template and coverage meter", () => {
@@ -24,7 +24,7 @@ describe("spec template and coverage meter", () => {
   });
 });
 
-describe("offline interviewer engine (default when no worker-engine key is configured)", () => {
+describe("offline interviewer engine (default when no local Ollama endpoint is configured)", () => {
   it("accepts a concrete, measurable answer into the current focus section", async () => {
     const { emptySpec } = await import("@/lib/spec");
     const { offlineTurn } = await import("@/lib/interviewer-offline");
@@ -116,31 +116,121 @@ describe("conductInterviewTurn: persistence and resumption across sessions", () 
   });
 });
 
-describe("worker-engine credential discipline (lib/interviewer-llm.ts)", () => {
-  it("only ever reads DISCOVERY_AGENT_API_KEY, never ANTHROPIC_API_KEY", async () => {
-    const prevDedicated = process.env.DISCOVERY_AGENT_API_KEY;
-    const prevAmbient = process.env.ANTHROPIC_API_KEY;
+describe("local-only engine discipline (lib/interviewer-llm.ts)", () => {
+  it("only ever reads DISCOVERY_AGENT_OLLAMA_URL, never an ambient OLLAMA_HOST/OLLAMA_URL", async () => {
+    const prevDedicated = process.env.DISCOVERY_AGENT_OLLAMA_URL;
+    const prevAmbient = process.env.OLLAMA_HOST;
     try {
-      delete process.env.DISCOVERY_AGENT_API_KEY;
-      process.env.ANTHROPIC_API_KEY = "sk-ant-should-never-be-used";
-      const { resolveWorkerEngineKey } = await import("@/lib/interviewer-llm");
-      expect(resolveWorkerEngineKey()).toBeNull();
+      delete process.env.DISCOVERY_AGENT_OLLAMA_URL;
+      process.env.OLLAMA_HOST = "http://should-never-be-used:11434";
+      const { resolveOllamaUrl } = await import("@/lib/interviewer-llm");
+      expect(resolveOllamaUrl()).toBeNull();
 
-      process.env.DISCOVERY_AGENT_API_KEY = "sk-ant-the-real-worker-engine-key";
-      expect(resolveWorkerEngineKey()).toBe("sk-ant-the-real-worker-engine-key");
+      process.env.DISCOVERY_AGENT_OLLAMA_URL = "http://127.0.0.1:11434/api/chat";
+      expect(resolveOllamaUrl()).toBe("http://127.0.0.1:11434/api/chat");
     } finally {
-      if (prevDedicated === undefined) delete process.env.DISCOVERY_AGENT_API_KEY;
-      else process.env.DISCOVERY_AGENT_API_KEY = prevDedicated;
-      if (prevAmbient === undefined) delete process.env.ANTHROPIC_API_KEY;
-      else process.env.ANTHROPIC_API_KEY = prevAmbient;
+      if (prevDedicated === undefined) delete process.env.DISCOVERY_AGENT_OLLAMA_URL;
+      else process.env.DISCOVERY_AGENT_OLLAMA_URL = prevDedicated;
+      if (prevAmbient === undefined) delete process.env.OLLAMA_HOST;
+      else process.env.OLLAMA_HOST = prevAmbient;
     }
   });
 
   it("never includes a tools field in the request body sent to the model", async () => {
-    const { buildAnthropicRequestBody } = await import("@/lib/interviewer-llm");
+    const { buildOllamaRequestBody } = await import("@/lib/interviewer-llm");
     const { emptySpec } = await import("@/lib/spec");
-    const body = buildAnthropicRequestBody(emptySpec("cust-1"), [], "we need an admin dashboard", "claude-haiku-4-5") as Record<string, unknown>;
+    const body = buildOllamaRequestBody(emptySpec("cust-1"), [], "we need an admin dashboard", "gemma4:e4b") as Record<string, unknown>;
     expect(body).not.toHaveProperty("tools");
-    expect(body.model).toBe("claude-haiku-4-5");
+    expect(body.model).toBe("gemma4:e4b");
+    expect(body.format).toBe("json");
+  });
+
+  it("llmTurn parses a real Ollama /api/chat response, including real token counts", async () => {
+    const prevUrl = process.env.DISCOVERY_AGENT_OLLAMA_URL;
+    process.env.DISCOVERY_AGENT_OLLAMA_URL = "http://127.0.0.1:11434/api/chat";
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          message: {
+            content: JSON.stringify({
+              reply: "Thanks, noted. How many staff will use this daily?",
+              accepted: [{ section: "goals", text: "Cut onboarding time from 3 days to 1." }],
+              assumptions: [],
+              refused: false,
+            }),
+          },
+          prompt_eval_count: 120,
+          eval_count: 40,
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    try {
+      const { llmTurn } = await import("@/lib/interviewer-llm");
+      const { emptySpec } = await import("@/lib/spec");
+      const result = await llmTurn(emptySpec("cust-1"), [], "Our goal is to cut onboarding time from 3 days to 1.");
+      expect(result.reply).toMatch(/staff/i);
+      expect(result.accepted).toEqual([{ section: "goals", text: "Cut onboarding time from 3 days to 1." }]);
+      expect(result.inputTokens).toBe(120);
+      expect(result.outputTokens).toBe(40);
+    } finally {
+      global.fetch = originalFetch;
+      if (prevUrl === undefined) delete process.env.DISCOVERY_AGENT_OLLAMA_URL;
+      else process.env.DISCOVERY_AGENT_OLLAMA_URL = prevUrl;
+    }
+  });
+
+  it("llmTurn still accepts a point when the model echoes the display label instead of the machine key (observed live against gemma4:e4b)", async () => {
+    const prevUrl = process.env.DISCOVERY_AGENT_OLLAMA_URL;
+    process.env.DISCOVERY_AGENT_OLLAMA_URL = "http://127.0.0.1:11434/api/chat";
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          message: {
+            content: JSON.stringify({
+              reply: "Noted.",
+              accepted: [{ section: "Goals", text: "Cut onboarding time from 3 days to 1." }],
+              assumptions: [],
+              refused: false,
+            }),
+          },
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    try {
+      const { llmTurn } = await import("@/lib/interviewer-llm");
+      const { emptySpec } = await import("@/lib/spec");
+      const result = await llmTurn(emptySpec("cust-1"), [], "Our goal is to cut onboarding time from 3 days to 1.");
+      expect(result.accepted).toEqual([{ section: "goals", text: "Cut onboarding time from 3 days to 1." }]);
+    } finally {
+      global.fetch = originalFetch;
+      if (prevUrl === undefined) delete process.env.DISCOVERY_AGENT_OLLAMA_URL;
+      else process.env.DISCOVERY_AGENT_OLLAMA_URL = prevUrl;
+    }
+  });
+
+  it("conductInterviewTurn falls back to the offline engine when the local Ollama call fails", async () => {
+    await withTempDataDir(async () => {
+      const prevUrl = process.env.DISCOVERY_AGENT_OLLAMA_URL;
+      process.env.DISCOVERY_AGENT_OLLAMA_URL = "http://127.0.0.1:11434/api/chat";
+      const originalFetch = global.fetch;
+      global.fetch = vi.fn(async () => {
+        throw new Error("connection refused");
+      }) as unknown as typeof fetch;
+      try {
+        const { conductInterviewTurn } = await import("@/lib/interviewer");
+        const { putCustomer } = await import("@/lib/store");
+        await putCustomer({ customerId: "cust-fallback", name: "Fallback Co", createdAt: new Date().toISOString() });
+        const result = await conductInterviewTurn("cust-fallback", [], "We need to cut onboarding time from 3 days to 1.");
+        expect(result.coverage.coveredCount).toBe(1);
+      } finally {
+        global.fetch = originalFetch;
+        if (prevUrl === undefined) delete process.env.DISCOVERY_AGENT_OLLAMA_URL;
+        else process.env.DISCOVERY_AGENT_OLLAMA_URL = prevUrl;
+      }
+    });
   });
 });

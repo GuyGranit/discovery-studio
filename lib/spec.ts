@@ -110,3 +110,28 @@ export function addAssumption(spec: SpecDoc, text: string, section: SpecSection 
   spec.assumptions.push({ text, section, recordedAt: new Date().toISOString() });
   spec.updatedAt = new Date().toISOString();
 }
+
+/** Renders the accumulated spec as a Markdown document — what the customer
+ * sees and downloads once their session ends. */
+export function renderSpecMarkdown(spec: SpecDoc): string {
+  const lines: string[] = ["# Discovery spec", ""];
+  for (const section of SPEC_SECTIONS) {
+    lines.push(`## ${SECTION_LABELS[section]}`);
+    const points = spec.sections[section];
+    if (points.length === 0) {
+      lines.push("_Not covered yet._");
+    } else {
+      for (const point of points) lines.push(`- ${point.text}`);
+    }
+    lines.push("");
+  }
+  if (spec.assumptions.length > 0) {
+    lines.push("## Assumptions");
+    for (const assumption of spec.assumptions) {
+      const label = assumption.section ? SECTION_LABELS[assumption.section] : "General";
+      lines.push(`- (${label}) ${assumption.text}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}

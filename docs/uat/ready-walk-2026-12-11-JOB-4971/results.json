@@ -1,0 +1,76 @@
+[
+ {
+  "feature": "First use: the landing page opens on a clean account",
+  "result": "pass",
+  "note": "status 200",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/01-landing.png",
+  "load_s": 0.084
+ },
+ {
+  "feature": "Step: /center shows the AI1-Admin sign-in form",
+  "result": "pass",
+  "note": "status 200",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/02-center-signin.png",
+  "load_s": 0.073
+ },
+ {
+  "feature": "Step: AI1-Admin sign-in succeeds, no error shown",
+  "result": "pass",
+  "note": "http://127.0.0.1:3923/center",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/03-center-signed-in.png",
+  "load_s": 0.081
+ },
+ {
+  "feature": "Step: activating a pass for the fixed UAT account succeeds",
+  "result": "pass",
+  "note": "http://127.0.0.1:3923/center",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/04-center-after-activate.png",
+  "load_s": 0.046
+ },
+ {
+  "feature": "Step: the issued pass's one-time token is resolvable via the admin API",
+  "result": "pass",
+  "note": "",
+  "screenshot": ""
+ },
+ {
+  "feature": "Step: /session/<token> opens, the first discovery session starts",
+  "result": "pass",
+  "note": "status 200",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/05-session-start.png",
+  "load_s": 0.029
+ },
+ {
+  "feature": "Step: the discovery conversation records two answered turns",
+  "result": "pass",
+  "note": "",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/07-session-turn-2.png"
+ },
+ {
+  "feature": "Step: ending the session shows a token/cost result",
+  "result": "pass",
+  "note": "",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/08-session-ended.png"
+ },
+ {
+  "feature": "Step: /center reachable again before sign-out",
+  "result": "pass",
+  "note": "status 200",
+  "screenshot": "",
+  "load_s": 0.025
+ },
+ {
+  "feature": "Step: signing out returns to the AI1-Admin sign-in form",
+  "result": "pass",
+  "note": "",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/09-center-signed-out.png",
+  "load_s": 0.055
+ },
+ {
+  "feature": "Step: signing back in shows the console again, no error",
+  "result": "pass",
+  "note": "http://127.0.0.1:3923/center",
+  "screenshot": "/home/o/workspaces/discovery-studio-JOB-4971/docs/uat/ready-walk-2026-12-11-JOB-4971/10-center-signed-in-again.png",
+  "load_s": 0.046
+ }
+]

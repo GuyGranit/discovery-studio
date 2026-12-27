@@ -1,0 +1,31 @@
+{
+ "clean_account": true,
+ "tls_verified": false,
+ "via_screens": true,
+ "steps": [
+  {
+   "name": "signed in",
+   "result": "pass",
+   "screenshot": "/home/o/workspaces/discovery-studio-JOB-4866/docs/uat/ready-walk-2026-12-09-JOB-4866/03-center-signed-in.png",
+   "note": "http://127.0.0.1:3418/center"
+  },
+  {
+   "name": "created the first discovery",
+   "result": "pass",
+   "screenshot": "/home/o/workspaces/discovery-studio-JOB-4866/docs/uat/ready-walk-2026-12-09-JOB-4866/07-session-turn-2.png",
+   "note": ""
+  },
+  {
+   "name": "saw the result",
+   "result": "pass",
+   "screenshot": "/home/o/workspaces/discovery-studio-JOB-4866/docs/uat/ready-walk-2026-12-09-JOB-4866/08-session-ended.png",
+   "note": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/_next/static/chunks/12gqf_y2lndiw.css\" data"
+  },
+  {
+   "name": "signed out and back in and found it",
+   "result": "pass",
+   "screenshot": "/home/o/workspaces/discovery-studio-JOB-4866/docs/uat/ready-walk-2026-12-09-JOB-4866/10-center-signed-in-again.png",
+   "note": "pass state shown: active"
+  }
+ ]
+}
