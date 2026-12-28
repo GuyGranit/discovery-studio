@@ -216,6 +216,38 @@ that still says `tls_verified: false` would repeat exactly the noise his
 withdrawal asked O to stop. No PROD, DNS, or Cloudflare Access change.
 Nothing posted publicly.
 
+**Re-confirmed again 2026-12-26 (JOB-6371):** Prompt 335 fired again. The
+502 on `discover.granitcorp.com` and the Cloudflare Access wall on
+`discovery-studio.dev.agenticaination.com` are both unchanged, re-checked
+live through the egress proxy and five fresh rows of
+`~/ledger/fleet/probe.jsonl` (2026-12-26T04:08–04:48 UTC, all
+`service_token_status: false`). `Q-44730` is still `decided: null` — zero
+matches in `~/ledger/conversation/guy.jsonl` — and `o-needs-you --json`
+shows no discovery-studio item back on Guy's board.
+
+New this time: the local-build walk every prior re-confirmation used to
+work around the Access wall could not be re-run. `npm ci` hit `ENOSPC` —
+the root filesystem was at 100% (`341M` free of `1.8T`), system-wide, not
+caused by or fixable from this job. No fresh `npm test` / `npm run build` /
+`tools/uat/ready_walk_job4866.py` run happened. That evidence is not stale,
+though: `git diff --stat 530bd1d..HEAD -- . ':!docs'` is empty, so the code
+this job would have walked is byte-identical to what JOB-6277 walked live
+the day before (11/11 checks, 4/4 ready steps,
+`docs/uat/ready-walk-2026-12-25-JOB-6277/`). `o-uat status discovery-studio`
+still reads the same pack (`build_id: 530bd1d`, `complete: false`); `o-uat
+card discovery-studio` still refuses, same reason, `tls_verified: false`.
+
+Also re-checked, read-only, that the standing rule (INT-0123 goal 2) is
+still unmet exactly as JOB-4866 found it: `ai1-context/portfolio/
+PATHS.yaml:277` still names the dead `discover.granitcorp.com`, and
+`~/ai1-context/ready/discovery-studio.json` still does not exist (this
+repo's own copy, written by JOB-4866, is still not installed — Finding 3
+there still applies, unchanged). Both out of this lane's write scope.
+
+No new card filed, same reasoning as every re-confirmation since JOB-4971.
+No PROD, DNS, Cloudflare Access, or `ai1-context` change. Nothing posted
+publicly. See `docs/ACCEPTANCE-CARD-JOB-6371.md`.
+
 **Re-confirmed again 2026-12-24 (JOB-5451, continued once more):** Prompt
 335 re-fired again; this branch is still the merged tip (`470fcf4`,
 unchanged from the 2026-12-23 walk below — `origin/main` has not moved).
