@@ -17,10 +17,17 @@ RUN mkdir -p public && npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 
+# Short commit id of the build (see lib/build-info.ts, GET /version). Passed
+# in from the host via `docker compose build --build-arg GIT_COMMIT=...`
+# (docs/DEPLOY-DEV.md) because this stage has neither `.git` (dockerignored)
+# nor the `git` binary to work it out itself.
+ARG GIT_COMMIT=unknown
+
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
-    DATA_DIR=/data
+    DATA_DIR=/data \
+    GIT_COMMIT=$GIT_COMMIT
 
 RUN addgroup --system --gid 1001 nodejs \
  && adduser --system --uid 1001 nextjs \

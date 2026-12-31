@@ -12,6 +12,7 @@ repo).
 | `docker-compose.yml` | One service, `discovery-studio-app-dev`, plus one named volume (`discovery_studio_data`) for all runtime data. |
 | `.env.example` | Names of every env var the app and compose file read. Copy to `.env` and fill in real values — never commit `.env`. |
 | `app/api/health/route.ts` | `GET /api/health` → `{ "status": "ok", "version": "<package.json version>" }`. Used by the Docker healthcheck and can be curled directly to confirm the container is up. |
+| `app/version/route.ts` | `GET /version` → `{ "version": "<package.json version>", "commit": "<short commit id>" }` (also shown in the page footer). The commit id comes from the `GIT_COMMIT` build arg below — see "Build and run". |
 
 ## Runtime data
 
@@ -55,17 +56,25 @@ Cloudflare Tunnel, …) at it instead:
 
 ```bash
 # From the repo root, with .env already created from .env.example:
+export GIT_COMMIT=$(git rev-parse --short HEAD)
 docker compose build
 docker compose up -d
 
 # Confirm it's healthy:
 docker compose ps
 curl -s http://127.0.0.1:3000/api/health   # only works if port-published; otherwise curl via the proxy hostname
+curl -s http://127.0.0.1:3000/version      # { "version": "...", "commit": "..." } -- confirms which build is actually running
 ```
+
+`GIT_COMMIT` is a build arg (see `Dockerfile`, `docker-compose.yml`): the runner
+stage has neither `.git` (dockerignored) nor a `git` binary, so without it
+`GET /version` falls back to reporting `"commit": "unknown"` instead of
+failing the build.
 
 To rebuild after a code change:
 
 ```bash
+export GIT_COMMIT=$(git rev-parse --short HEAD)
 docker compose build discovery-studio-app-dev
 docker compose up -d
 ```

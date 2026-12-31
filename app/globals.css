@@ -359,3 +359,12 @@ tbody tr:nth-child(even) {
     max-width: 92%;
   }
 }
+
+.app-footer {
+  max-width: 880px;
+  margin: 20px auto 0;
+  padding: 8px 2px 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
