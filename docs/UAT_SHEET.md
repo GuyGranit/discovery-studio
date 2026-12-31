@@ -413,6 +413,68 @@ card filed, same reasons as JOB-4971/JOB-5574/JOB-5729 — see
 rule (INT-0123 goal 2): the Tiles dot and the `~/ai1-context` awareness
 install are both unchanged from `docs/AWARENESS-GAP-JOB-4866.md`.
 
+**Re-confirmed again 2026-12-31 (JOB-6950):** Prompt 335 fired again, the
+same ask every job since JOB-4866 has already carried out. This branch
+forked at `origin/main`'s tip (`4628245`, JOB-6942's own merge, which only
+added the `/version` endpoint — no app-code change relevant to this walk)
+with nothing new landed on `main` since, so this is a re-walk of the
+current build, not a stale fork point.
+
+Checked both hostnames live, right now, before touching anything else:
+a fresh direct request through the egress proxy to
+`https://discover.granitcorp.com/` (this job's own brief, "where Discovery
+Studio exists") still got `Tunnel connection failed: 502 Bad Gateway` —
+unchanged. A fresh direct request with a browser `User-Agent` to
+`https://discovery-studio.dev.agenticaination.com/` — the one address
+that actually serves this product — got HTTP 200, body titled `Sign in ・
+Cloudflare Access`; `~/ledger/fleet/probe.jsonl`'s continuous probe agrees,
+five rows between `2026-12-31T20:13:33Z` and `20:53:34Z` UTC, all
+`cert_cn: *.cloudflareaccess.com`, `service_token_status: false` — the
+same gate every job since JOB-3951 has found. The parked decision this
+gap already escalated to Guy (`~/ledger/review/parked/DECIDE-JOB-5729-
+discovery-studio-access.md`, item `Q-44730`: `widen-access` /
+`service-token` / `rescope`) is still `decided: null`; `grep` of
+`~/ledger/conversation/guy.jsonl` and `~/ledger/decided/log.jsonl` for
+`Q-44730` or either option word: zero matches since it was filed
+2026-12-20. `o-needs-you --json` still carries no `discovery-studio` or
+`JOB-4869` entry — his board is unchanged, `JOB-4869` stays withdrawn.
+
+Unlike JOB-6371 (blocked by a full disk two days earlier), the box has
+room again (`df -h /`: 56% used, 773G free) — so the local-build walk that
+every re-confirmation before JOB-6371 used to work around the Access wall
+could actually re-run this time: `npm ci`, `npm test` **55/55** passing
+(up from 50/50 at the last full run — JOB-6921/JOB-6942 added coverage
+since), `npm run build` clean (Next.js 16.4.5, Turbopack). Served the real
+build with `npm start` on loopback (throwaway `ADMIN_API_TOKEN`/
+`AI1_ADMIN_PASSWORD`, scratch `DATA_DIR` under `/tmp/JOB-6950`, a scratch
+venv with Playwright reusing the already-cached `~/.cache/ms-playwright`
+Chromium, 390×844): `tools/uat/ready_walk_job4866.py` — **11/11 checks,
+4/4 ready steps**, no regressions — `docs/uat/ready-walk-2026-12-31-JOB-6950/`.
+`o-uat pack discovery-studio --build 4628245 --dev-url
+https://discovery-studio.dev.agenticaination.com --ready ...` written;
+`o-uat status discovery-studio` → `{"pack": true, "complete": false,
+"build_id": "4628245", "walk_rule_problems": []}`; `o-uat card
+discovery-studio` → refused: "no complete pack with every feature
+passing; walk rule: the ready check was not run with certificate checking
+on" — the same honest, unresolved reason (`tls_verified: false`) every
+prior pack for this item has had, because this walk still ran on loopback,
+not through the gated public address.
+
+No new card filed — same reasoning as every re-confirmation since
+JOB-4971: Guy's 2026-12-10 withdrawal of JOB-4869 named one precondition
+for a new card ("walked it on the DEV address as AI1-Admin") that this
+lane still cannot meet while the Access gate stays scoped to
+`guy@granitcorp.com` alone and the decision that would widen it
+(`Q-44730`) sits unanswered. Sending another card that still says
+`tls_verified: false` would repeat exactly the noise his withdrawal asked
+O to stop. Also re-checked, read-only, that the standing rule (INT-0123
+goal 2) is still unmet exactly as JOB-4866/JOB-6371 found it:
+`ai1-context/portfolio/PATHS.yaml:277` still names the dead
+`discover.granitcorp.com`, and `~/ai1-context/ready/discovery-studio.json`
+still does not exist. Both remain outside this lane's write scope. No
+PROD, DNS, Cloudflare Access, or `ai1-context` change. Nothing posted
+publicly. See `docs/ACCEPTANCE-CARD-JOB-6950.md`.
+
 ## 2. AI1-Admin sign-in (Guy, the operator)
 
 Two separate doors — Guy never uses the customer one, and a customer
