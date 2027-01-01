@@ -79,6 +79,9 @@ export default async function CenterPage({
 
       <section>
         <h2>Customers</h2>
+        {overviews.length === 0 ? (
+          <p>No customers yet. Activate a pass above once a payment comes in.</p>
+        ) : (
         <div className="table-scroll">
         <table>
           <thead>
@@ -129,6 +132,7 @@ export default async function CenterPage({
           </tbody>
         </table>
         </div>
+        )}
       </section>
     </main>
   );

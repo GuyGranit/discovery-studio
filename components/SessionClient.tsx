@@ -14,6 +14,17 @@ interface PassSummary {
   tokenBudgetRemaining: number;
 }
 
+/**
+ * Plain-language fallbacks for when a fetch itself fails (network drop) or
+ * the server errors out before it can return the JSON shape these calls
+ * expect (Prompt 564) -- previously these three calls had no .catch/try, so
+ * a failure here left the customer stuck on "Starting your session…"
+ * forever, or silently dropped a sent/ended action with no message at all.
+ */
+const STARTUP_ERROR_MESSAGE = "Something went wrong starting your session. Please reload this page to try again.";
+const SEND_ERROR_MESSAGE = "Something went wrong sending that message. Please try again.";
+const END_ERROR_MESSAGE = "Something went wrong ending your session. Please try again.";
+
 export function SessionClient({ token }: { token: string }) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
@@ -25,6 +36,7 @@ export function SessionClient({ token }: { token: string }) {
   const [sendError, setSendError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     fetch("/api/session/start", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -32,13 +44,20 @@ export function SessionClient({ token }: { token: string }) {
     })
       .then((res) => res.json())
       .then((body) => {
+        if (cancelled) return;
         if (!body.ok) {
           setBlocked(body.message ?? "This session can't start right now.");
           return;
         }
         setSessionId(body.sessionId);
         setPass(body.pass);
+      })
+      .catch(() => {
+        if (!cancelled) setBlocked(STARTUP_ERROR_MESSAGE);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   async function sendMessage() {
@@ -46,36 +65,49 @@ export function SessionClient({ token }: { token: string }) {
     const text = draft.trim();
     setDraft("");
     setTurns((t) => [...t, { role: "customer", text }]);
-    const res = await fetch("/api/session/message", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ sessionId, text }),
-    });
-    const body = await res.json();
-    const result = interpretMessageResponse(body);
-    if (!result.ok) {
-      setSendError(result.error ?? "Something went wrong sending that message. Please try again.");
-      return;
-    }
-    setSendError(null);
-    if (result.reply) {
-      setTurns((t) => [...t, { role: "agent", text: result.reply as string }]);
-    }
-    if (typeof result.coveragePercent === "number") {
-      setCoveragePercent(result.coveragePercent);
+    try {
+      const res = await fetch("/api/session/message", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId, text }),
+      });
+      const body = await res.json();
+      const result = interpretMessageResponse(body);
+      if (!result.ok) {
+        setSendError(result.error ?? SEND_ERROR_MESSAGE);
+        return;
+      }
+      setSendError(null);
+      if (result.reply) {
+        setTurns((t) => [...t, { role: "agent", text: result.reply as string }]);
+      }
+      if (typeof result.coveragePercent === "number") {
+        setCoveragePercent(result.coveragePercent);
+      }
+    } catch {
+      setSendError(SEND_ERROR_MESSAGE);
     }
   }
 
   async function endSession() {
     if (!sessionId) return;
-    const res = await fetch("/api/session/end", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ sessionId }),
-    });
-    const body = await res.json();
-    setEnded({ tokensUsed: body.tokensUsed, costUsd: body.costUsd, specMarkdown: body.specMarkdown ?? "" });
-    setPass(body.pass);
+    try {
+      const res = await fetch("/api/session/end", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const body = await res.json();
+      if (!res.ok || body.error || typeof body.tokensUsed !== "number" || typeof body.costUsd !== "number") {
+        setSendError(END_ERROR_MESSAGE);
+        return;
+      }
+      setSendError(null);
+      setEnded({ tokensUsed: body.tokensUsed, costUsd: body.costUsd, specMarkdown: body.specMarkdown ?? "" });
+      setPass(body.pass);
+    } catch {
+      setSendError(END_ERROR_MESSAGE);
+    }
   }
 
   if (blocked) {
