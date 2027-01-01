@@ -180,7 +180,12 @@ export function SessionClient({ token }: { token: string }) {
       </ul>
 
       <div className="composer">
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your answer…" />
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Type your answer…"
+          aria-label="Your answer"
+        />
         <div className="composer-actions">
           <button type="button" onClick={sendMessage}>
             Send
