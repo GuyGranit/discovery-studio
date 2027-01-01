@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
@@ -18,8 +19,12 @@ import { chromium, type Browser, type Page } from "playwright";
  * model call.
  */
 
-const PORT = 30000 + (process.pid % 5000);
-const BASE = `http://127.0.0.1:${PORT}`;
+// Assigned in beforeAll via getFreePort() -- a PID-derived port can collide
+// with another process already bound to it, which left `next start` dead
+// on arrival with no visible error (stdio was "ignore"), so this test just
+// spun for the full 30s of waitForServer before failing uninformatively.
+let PORT: number;
+let BASE: string;
 const VIEWPORT = { width: 390, height: 844 };
 const ADMIN_TOKEN = "phone-walk-test-admin-token";
 const ADMIN_PASSWORD = "phone-walk-test-admin-password";
@@ -30,11 +35,33 @@ const LONG_NAME = "GranitCorpIndustrialAutomationSolutionsLtd";
 let server: ChildProcess;
 let browser: Browser;
 let dataDir: string;
+let serverStderr = "";
 
-async function waitForServer(): Promise<void> {
+/** Finds a currently-free TCP port by letting the OS assign one, rather
+ * than guessing from process.pid (which isn't guaranteed unused). */
+async function getFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      probe.close(() => {
+        if (address && typeof address === "object") resolve(address.port);
+        else reject(new Error("failed to acquire a free port"));
+      });
+    });
+  });
+}
+
+async function waitForServer(proc: ChildProcess): Promise<void> {
   const deadline = Date.now() + 30_000;
   let lastError: unknown;
   while (Date.now() < deadline) {
+    if (proc.exitCode !== null) {
+      throw new Error(
+        `discovery-studio server exited early (code ${proc.exitCode}) before answering ${BASE}/api/health:\n${serverStderr}`,
+      );
+    }
     try {
       const res = await fetch(`${BASE}/api/health`);
       if (res.ok) return;
@@ -43,7 +70,7 @@ async function waitForServer(): Promise<void> {
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  throw new Error(`discovery-studio did not become ready on ${BASE}: ${String(lastError)}`);
+  throw new Error(`discovery-studio did not become ready on ${BASE}: ${String(lastError)}\n${serverStderr}`);
 }
 
 beforeAll(async () => {
@@ -60,6 +87,9 @@ beforeAll(async () => {
     build.on("error", reject);
   });
 
+  PORT = await getFreePort();
+  BASE = `http://127.0.0.1:${PORT}`;
+
   server = spawn(nextBin, ["start", "-p", String(PORT)], {
     cwd: repoRoot,
     env: {
@@ -70,9 +100,12 @@ beforeAll(async () => {
       AI1_ADMIN_PASSWORD: ADMIN_PASSWORD,
       DISCOVERY_AGENT_OLLAMA_URL: "",
     },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
   });
-  await waitForServer();
+  server.stderr?.on("data", (chunk: Buffer) => {
+    serverStderr += chunk.toString();
+  });
+  await waitForServer(server);
 
   browser = await chromium.launch();
 }, 120_000);
